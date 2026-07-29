@@ -1,7 +1,7 @@
 import uuid
 import logging
 from typing import List, Optional
-from research_agent.app.models.plan import ResearchTask, ExecutionPlan
+from research_agent.app.models.plan import ResearchTask, ExecutionPlan, PlanDecompositionSchema
 from research_agent.app.services.llm_base import BaseLLMProvider
 
 logger = logging.getLogger(__name__)
@@ -62,9 +62,21 @@ class PlannerAgent:
         """
         if self.llm_provider:
             try:
-                # Placeholder for LLM decomposition call when provider is active
-                # For Phase 2 fallback / mock LLM:
-                pass
+                system_prompt = (
+                    "You are an expert AI Research Planner. Decompose the user query into 2 to 5 structured "
+                    "ResearchTask steps with unique task_ids ('task-1', 'task-2', etc.), clear descriptions, "
+                    "expected outputs, estimated services (['search', 'scraper', 'fact_check', 'summary', 'citation']), "
+                    "valid dependencies, and priority numbers."
+                )
+                user_prompt = f"Decompose research query into subtasks:\n'{query}'"
+                result = await self.llm_provider.generate_structured(
+                    prompt=user_prompt,
+                    schema=PlanDecompositionSchema,
+                    system_prompt=system_prompt
+                )
+                if result and result.tasks:
+                    logger.info(f"Successfully generated {len(result.tasks)} subtasks via LLM provider.")
+                    return result.tasks
             except Exception as e:
                 logger.warning(f"LLM provider decomposition failed: {e}. Falling back to rule-based planner.")
 

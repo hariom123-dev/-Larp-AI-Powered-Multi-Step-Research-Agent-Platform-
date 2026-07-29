@@ -4,7 +4,7 @@ from typing import Any, Optional
 
 class BaseCache(ABC):
     """
-    Abstract Base Class for cache providers in ResearchFlow AI.
+    Abstract Base Class for cache providers in Larp AI.
     Enables low coupling so in-memory, Redis, or SQLite providers can be plugged in seamlessly.
     """
 

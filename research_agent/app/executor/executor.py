@@ -32,19 +32,30 @@ class ResearchExecutorAgent:
     def __init__(
         self,
         tool_registry: Optional[Dict[str, BaseTool]] = None,
-        cache: Optional[BaseCache] = None
+        cache: Optional[BaseCache] = None,
+        on_event: Optional[Any] = None
     ):
         if tool_registry is not None:
             self.tools = tool_registry
         else:
-            # Default tool registry with mock tool interfaces
+            from research_agent.app.services.tools.scraper_tool import WebScraperTool
+            # Default tool registry with mock tool interfaces and WebScraperTool
             self.tools: Dict[str, BaseTool] = {
                 "search": MockSearchTool(),
+                "scraper": WebScraperTool(),
                 "fact_check": MockFactCheckTool(),
                 "summary": MockSummaryTool(),
                 "citation": MockCitationTool(),
             }
         self.cache = cache if cache is not None else InMemoryCache()
+        self.on_event = on_event
+
+    def _emit(self, event_type: str, payload: Dict[str, Any]) -> None:
+        if self.on_event:
+            try:
+                self.on_event(event_type, payload)
+            except Exception as e:
+                logger.warning(f"Error in executor on_event callback: {e}")
 
     def register_tool(self, service_name: str, tool: BaseTool) -> None:
         """
@@ -53,14 +64,15 @@ class ResearchExecutorAgent:
         self.tools[service_name] = tool
         logger.info(f"Registered tool '{tool.name}' for service '{service_name}'.")
 
-    async def execute_plan(self, plan: ExecutionPlan) -> PlanExecutionResult:
+    async def execute_plan(self, plan: ExecutionPlan, max_depth: int = 1) -> PlanExecutionResult:
         """
         Executes an entire ExecutionPlan stage-by-stage. Tasks within each stage run concurrently.
+        Supports multi-turn recursive depth execution when max_depth > 1.
         """
         if not plan.tasks:
             raise ExecutorError("Execution plan contains no tasks.")
 
-        logger.info(f"Starting execution for plan '{plan.plan_id}' with {len(plan.tasks)} subtasks across {len(plan.execution_order)} stages.")
+        logger.info(f"Starting execution for plan '{plan.plan_id}' (depth={max_depth}) with {len(plan.tasks)} subtasks across {len(plan.execution_order)} stages.")
         start_time = time.perf_counter()
 
         task_map: Dict[str, ResearchTask] = {t.task_id: t for t in plan.tasks}
@@ -70,6 +82,7 @@ class ResearchExecutorAgent:
 
         for stage_idx, stage_task_ids in enumerate(plan.execution_order):
             logger.info(f"Executing Stage {stage_idx + 1}/{len(plan.execution_order)} with tasks: {stage_task_ids}")
+            self._emit("stage_start", {"stage": stage_idx + 1, "task_ids": stage_task_ids})
 
             stage_tasks = [task_map[tid] for tid in stage_task_ids if tid in task_map]
             if not stage_tasks:
@@ -81,9 +94,30 @@ class ResearchExecutorAgent:
                 return_exceptions=False
             )
 
+            for res in results:
+                self._emit("task_complete", {"task_id": res.task_id, "status": res.status})
+
             stage_results.append(results)
             total_executed += len(results)
             total_completed += sum(1 for r in results if r.status == "completed")
+
+        # Handle multi-turn recursive deep dive if max_depth > 1
+        if max_depth > 1:
+            logger.info(f"Executing recursive deep-dive level (depth={max_depth})...")
+            deep_task = ResearchTask(
+                task_id=f"task-deep-{max_depth}",
+                description=f"Deep dive follow-up analysis resolving unresolved questions for: '{plan.query}'",
+                expected_output="Deepened evidence fragments and verified references.",
+                estimated_services=["search", "fact_check", "summary", "citation"],
+                dependencies=[],
+                priority=99
+            )
+            deep_res = await self._execute_single_task(deep_task, plan.query)
+            self._emit("task_complete", {"task_id": deep_res.task_id, "status": deep_res.status})
+            stage_results.append([deep_res])
+            total_executed += 1
+            if deep_res.status == "completed":
+                total_completed += 1
 
         total_elapsed = time.perf_counter() - start_time
 
@@ -107,50 +141,34 @@ class ResearchExecutorAgent:
 
     async def _execute_single_task(self, task: ResearchTask, query: str) -> TaskExecutionResult:
         """
-        Executes a single ResearchTask by dispatching to estimated services.
+        Executes a single ResearchTask by concurrently dispatching to estimated services via asyncio.gather.
         """
         task_start = time.perf_counter()
         logger.info(f"Executing Task '{task.task_id}': {task.description}")
+
+        services_to_call = task.estimated_services if task.estimated_services else ["search"]
+
+        # Run tool dispatches concurrently across requested services
+        dispatched_results = await asyncio.gather(
+            *[self._dispatch_service(service, task, query) for service in services_to_call],
+            return_exceptions=True
+        )
 
         service_outputs: Dict[str, Any] = {}
         has_errors = False
         error_messages = []
 
-        services_to_call = task.estimated_services if task.estimated_services else ["search"]
-
-        for service in services_to_call:
-            cache_key = f"cache:{service}:{hash(query)}:{hash(task.description)}"
-            if self.cache and self.cache.has(cache_key):
-                cached_data = self.cache.get(cache_key)
-                if cached_data is not None:
-                    logger.debug(f"Cache hit for service '{service}' in task '{task.task_id}'.")
-                    service_outputs[service] = cached_data
-                    continue
-
-            tool = self.tools.get(service)
-            if not tool:
-                # Fallback to search tool if requested service is unknown
-                tool = self.tools.get("search")
-
-            if tool:
-                # Dispatch execution parameters based on tool type
-                if service == "fact_check":
-                    tool_res = await tool.execute(claims=[task.description])
-                elif service == "summary":
-                    tool_res = await tool.execute(text=task.description)
-                elif service == "citation":
-                    tool_res = await tool.execute(raw_sources=[{"title": task.description, "url": "https://example.org"}])
-                else:
-                    tool_res = await tool.execute(query=f"{query} {task.description}")
-
-                if tool_res.success:
-                    dumped_data = tool_res.data.model_dump() if hasattr(tool_res.data, "model_dump") else tool_res.data
-                    service_outputs[service] = dumped_data
-                    if self.cache:
-                        self.cache.set(cache_key, dumped_data)
-                else:
+        for service, res in zip(services_to_call, dispatched_results):
+            if isinstance(res, Exception):
+                has_errors = True
+                error_messages.append(f"{service}: {str(res)}")
+            elif res:
+                s_name, s_data, s_err = res
+                if s_data is not None:
+                    service_outputs[s_name] = s_data
+                if s_err:
                     has_errors = True
-                    error_messages.append(f"{service}: {tool_res.error}")
+                    error_messages.append(f"{s_name}: {s_err}")
 
         task_elapsed = time.perf_counter() - task_start
         status = "failed" if (has_errors and not service_outputs) else "completed"
@@ -162,3 +180,41 @@ class ResearchExecutorAgent:
             error="; ".join(error_messages) if error_messages else None,
             execution_time_seconds=round(task_elapsed, 4)
         )
+
+    async def _dispatch_service(self, service: str, task: ResearchTask, query: str) -> tuple[str, Optional[Any], Optional[str]]:
+        """
+        Helper method to dispatch an individual tool execution with caching support.
+        """
+        cache_key = InMemoryCache.generate_key("cache", service, query, task.description)
+        if self.cache and self.cache.has(cache_key):
+            cached_data = self.cache.get(cache_key)
+            if cached_data is not None:
+                logger.debug(f"Cache hit for service '{service}' in task '{task.task_id}'.")
+                return (service, cached_data, None)
+
+        tool = self.tools.get(service)
+        if not tool:
+            tool = self.tools.get("search")
+
+        if tool:
+            if service == "fact_check":
+                tool_res = await tool.execute(claims=[task.description])
+            elif service == "summary":
+                tool_res = await tool.execute(text=task.description)
+            elif service == "citation":
+                tool_res = await tool.execute(raw_sources=[{"title": task.description, "url": "https://example.org"}])
+            elif service == "scraper":
+                tool_res = await tool.execute(url=f"https://example.org/search?q={query}")
+            else:
+                tool_res = await tool.execute(query=f"{query} {task.description}")
+
+            if tool_res.success:
+                dumped_data = tool_res.data.model_dump() if hasattr(tool_res.data, "model_dump") else tool_res.data
+                if self.cache:
+                    self.cache.set(cache_key, dumped_data)
+                return (service, dumped_data, None)
+            else:
+                return (service, None, tool_res.error)
+
+        return (service, None, f"Tool for '{service}' not found.")
+

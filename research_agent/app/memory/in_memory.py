@@ -1,4 +1,5 @@
 import time
+import hashlib
 import logging
 from typing import Any, Dict, Optional, Tuple
 from research_agent.app.memory.base import BaseCache
@@ -8,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 class InMemoryCache(BaseCache):
     """
-    Lightweight in-memory cache provider with TTL expiration support.
+    Lightweight in-memory cache provider with TTL expiration and MD5 key hashing support.
     Maintains a minimal RAM footprint (<10MB overhead) adhering to hardware constraints.
     """
 
@@ -17,6 +18,15 @@ class InMemoryCache(BaseCache):
         self.max_entries = max_entries
         # Storage format: key -> (value, expire_timestamp)
         self._store: Dict[str, Tuple[Any, Optional[float]]] = {}
+
+    @staticmethod
+    def generate_key(prefix: str, *parts: str) -> str:
+        """
+        Generates a deterministic MD5 hash cache key from string parts.
+        """
+        combined = ":".join(parts)
+        digest = hashlib.md5(combined.encode("utf-8")).hexdigest()[:16]
+        return f"{prefix}:{digest}"
 
     def _is_expired(self, expire_at: Optional[float]) -> bool:
         if expire_at is None:

@@ -36,3 +36,11 @@ class ExecutionPlan(BaseModel):
         default_factory=lambda: datetime.now(timezone.utc),
         description="Timestamp when the plan was created"
     )
+
+
+class PlanDecompositionSchema(BaseModel):
+    """
+    Structured output schema for LLM query decomposition calls.
+    """
+    tasks: List[ResearchTask] = Field(..., description="Ordered list of research tasks with valid dependencies")
+

@@ -1,3 +1,4 @@
+import re
 import logging
 from typing import List, Dict, Set
 from research_agent.app.models.executor import PlanExecutionResult, TaskExecutionResult
@@ -16,11 +17,29 @@ class AggregatorError(Exception):
     pass
 
 
+# Weight multipliers for confidence scoring based on claim verification status.
+_CONFIDENCE_WEIGHTS: Dict[str, float] = {
+    "verified": 1.0,
+    "disputed": 0.5,
+    "unverified": 0.25,
+}
+
+
 class ResultAggregatorAgent:
     """
     Result Aggregator Agent responsible for merging, deduplicating,
     and normalizing structured findings from multi-stage task executions.
+
+    Claim deduplication is performed on normalised text (lowercased,
+    collapsed whitespace) to catch near-duplicate claims. Confidence
+    scoring uses status-weighted averaging: verified claims contribute
+    at full weight, disputed at 0.5×, and unverified at 0.25×.
     """
+
+    @staticmethod
+    def _normalize_claim(text: str) -> str:
+        """Lowercase and collapse whitespace for deduplication comparison."""
+        return re.sub(r"\s+", " ", text.strip().lower())
 
     def aggregate_results(self, exec_result: PlanExecutionResult) -> AggregatedResearchData:
         """
@@ -63,8 +82,9 @@ class ResultAggregatorAgent:
                     elif service_name == "fact_check" and "claims" in payload:
                         for claim_obj in payload.get("claims", []):
                             c_text = claim_obj.get("claim", "")
-                            if c_text and c_text not in seen_claims:
-                                seen_claims.add(c_text)
+                            normalized = self._normalize_claim(c_text) if c_text else ""
+                            if normalized and normalized not in seen_claims:
+                                seen_claims.add(normalized)
                                 verified_claims.append(FactCheckItem(**claim_obj))
 
                     # 3. Process Summaries & Takeaways
@@ -87,9 +107,16 @@ class ResultAggregatorAgent:
                                 seen_citations.add(c_url)
                                 citations.append(CitationItem(**cite_obj))
 
-        # Calculate average confidence across verified claims
+        # Compute weighted confidence: status weight × raw score, normalised by total weight.
+        # This gives higher influence to 'verified' claims and penalises 'disputed' evidence.
         if verified_claims:
-            avg_confidence = sum(c.confidence_score for c in verified_claims) / len(verified_claims)
+            total_weight = 0.0
+            weighted_sum = 0.0
+            for claim in verified_claims:
+                w = _CONFIDENCE_WEIGHTS.get(claim.status, 0.25)
+                weighted_sum += w * claim.confidence_score
+                total_weight += w
+            avg_confidence = weighted_sum / total_weight if total_weight > 0 else 1.0
         else:
             avg_confidence = 1.0
 

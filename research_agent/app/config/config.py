@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     Application Settings configured via environment variables.
     Provides fallback defaults for development configurations.
     """
-    APP_NAME: str = "ResearchFlow AI"
+    APP_NAME: str = "Larp AI"
     APP_ENV: Literal["development", "production", "testing"] = "development"
     DEBUG: bool = True
     PORT: int = 8000

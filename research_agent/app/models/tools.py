@@ -74,3 +74,15 @@ class CitationResponse(BaseModel):
     Response returned by citation tools.
     """
     citations: List[CitationItem] = Field(default_factory=list, description="Normalized citation list.")
+
+
+class ScrapeResult(BaseModel):
+    """
+    Result of a web page content scrape operation.
+    """
+    url: str = Field(..., description="Target URL that was scraped.")
+    title: str = Field(..., description="Extracted title of the page.")
+    content: str = Field(..., description="Cleaned body text extracted from the page.")
+    word_count: int = Field(default=0, description="Word count of the extracted body text.")
+    status_code: int = Field(default=200, description="HTTP status code returned by the target host.")
+

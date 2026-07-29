@@ -17,7 +17,7 @@ logging.basicConfig(level=logging.WARNING)
 
 async def run_research(query: str, format_type: str = "FULL"):
     print("\n============================================================")
-    print(" ResearchFlow AI Orchestrator")
+    print(" Larp AI Orchestrator")
     print("============================================================")
     print(f"Research Query: \"{query}\"\n")
 

@@ -49,6 +49,36 @@ class MockLLMProvider(BaseLLMProvider):
             return self.mock_response
         elif isinstance(self.mock_response, dict):
             return schema.model_validate(self.mock_response)
-        
-        # Default minimal valid fallback if no mock_response was set
-        raise NotImplementedError("MockLLMProvider requires a pre-set mock_response for structured output testing.")
+
+        # Fallback structured generation for PlanDecompositionSchema
+        if schema.__name__ == "PlanDecompositionSchema":
+            from research_agent.app.models.plan import ResearchTask, PlanDecompositionSchema
+            tasks = [
+                ResearchTask(
+                    task_id="task-1",
+                    description=f"Gather foundational information and domain specs for: '{prompt[:60]}'",
+                    expected_output="Background domain references and initial search results.",
+                    estimated_services=["search"],
+                    dependencies=[],
+                    priority=1
+                ),
+                ResearchTask(
+                    task_id="task-2",
+                    description=f"Deep dive analytical evaluation and evidence synthesis for: '{prompt[:60]}'",
+                    expected_output="Detailed domain findings and verified evidence fragments.",
+                    estimated_services=["search", "fact_check"],
+                    dependencies=["task-1"],
+                    priority=2
+                ),
+                ResearchTask(
+                    task_id="task-3",
+                    description="Synthesize comparative analysis, resolve contradictory points, and cite sources.",
+                    expected_output="Synthesized findings and citation list.",
+                    estimated_services=["fact_check", "summary", "citation"],
+                    dependencies=["task-1", "task-2"],
+                    priority=3
+                )
+            ]
+            return PlanDecompositionSchema(tasks=tasks) # type: ignore
+
+        raise NotImplementedError(f"MockLLMProvider requires a pre-set mock_response for schema {schema.__name__}.")

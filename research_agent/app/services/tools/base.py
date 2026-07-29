@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 class BaseTool(ABC):
     """
-    Abstract Base Class for all ResearchFlow AI tools.
+    Abstract Base Class for all Larp AI tools.
     Enforces clean interface contracts and standardized result packaging.
     """
 

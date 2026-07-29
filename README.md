@@ -1,8 +1,8 @@
-# ResearchFlow AI
+# Larp AI
 
 > **AI-Powered Multi-Step Research Agent with x402 Autonomous Payment Orchestration**
 
-ResearchFlow AI is a production-quality, lightweight AI Research Orchestrator designed to decompose complex queries into structured research tasks, execute parallel API calls, handle autonomous micro-payments via x402, aggregate multi-source findings, and generate publication-ready cited Markdown reports.
+Larp AI is a production-quality, lightweight AI Research Orchestrator designed to decompose complex queries into structured research tasks, execute parallel API calls, handle autonomous micro-payments via x402, aggregate multi-source findings, and generate publication-ready cited Markdown reports.
 
 ---
 
@@ -77,6 +77,8 @@ Report Generator ────► [Renders publication-ready Markdown report with
 | `POST` | `/api/v1/execute` | Executes an execution plan across service tools. |
 | `POST` | `/api/v1/aggregate` | Aggregates execution findings into structured data. |
 | `POST` | `/api/v1/report` | End-to-end endpoint: plans, executes, aggregates, and renders Markdown report. |
+| `GET / POST` | `/api/v1/stream/research` | Real-time Server-Sent Events (SSE) streaming endpoint for live execution progress. |
+
 
 ---
 
@@ -97,7 +99,7 @@ copy .env.example .env
 Add your preferred API keys (Optional; system defaults to keyless offline mock adapters if omitted):
 
 ```env
-APP_NAME="ResearchFlow AI"
+APP_NAME="Larp AI"
 DEBUG=True
 
 # Optional Cloud LLM API Keys
