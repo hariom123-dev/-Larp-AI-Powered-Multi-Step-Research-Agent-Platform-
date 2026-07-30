@@ -82,3 +82,80 @@ def test_sse_research_stream_endpoint():
     assert "data: " in response.text
     assert "plan_created" in response.text
     assert "report_ready" in response.text
+
+
+@pytest.mark.asyncio
+async def test_tavily_real_search_tool():
+    from research_agent.app.services.tools.real_search_tool import RealWebSearchTool
+    tool = RealWebSearchTool(tavily_key="mock_test", prefer="tavily")
+    res = await tool.execute(query="test query")
+    assert res.success is False
+    assert res.data is None
+
+
+@pytest.mark.asyncio
+async def test_real_search_tool_serper_preference():
+    from research_agent.app.services.tools.real_search_tool import RealWebSearchTool
+    tool = RealWebSearchTool(serper_key="mock_test", tavily_key="mock_tavily", prefer="serper")
+    res = await tool.execute(query="test query")
+    assert res.success is False
+
+
+@pytest.mark.asyncio
+async def test_real_search_tool_no_keys():
+    from research_agent.app.services.tools.real_search_tool import RealWebSearchTool
+    tool = RealWebSearchTool()
+    res = await tool.execute(query="fallback test")
+    assert res.success is True
+    assert res.data is not None
+    assert res.data.total_results == 2
+
+
+@pytest.mark.asyncio
+async def test_sqlite_cache_basic_operations(tmp_path):
+    from research_agent.app.memory import SqliteCache
+    db_file = str(tmp_path / "test_cache.db")
+    cache = SqliteCache(db_path=db_file, default_ttl_seconds=60)
+
+    try:
+        assert cache.get("k1") is None
+        cache.set("k1", {"val": 42})
+        assert cache.get("k1") == {"val": 42}
+        assert cache.has("k1") is True
+        assert cache.delete("k1") is True
+        assert cache.has("k1") is False
+    finally:
+        cache.close()
+
+
+@pytest.mark.asyncio
+async def test_sqlite_cache_ttl_expiry(tmp_path):
+    import time
+    from research_agent.app.memory import SqliteCache
+    db_file = str(tmp_path / "test_ttl.db")
+    cache = SqliteCache(db_path=db_file, default_ttl_seconds=1)
+
+    try:
+        cache.set("short", "val")
+        assert cache.get("short") == "val"
+        time.sleep(1.1)
+        assert cache.get("short") is None
+    finally:
+        cache.close()
+
+
+@pytest.mark.asyncio
+async def test_sqlite_cache_clear(tmp_path):
+    from research_agent.app.memory import SqliteCache
+    db_file = str(tmp_path / "test_clear.db")
+    cache = SqliteCache(db_path=db_file)
+
+    try:
+        cache.set("a", 1)
+        cache.set("b", 2)
+        assert cache.has("a") is True
+        cache.clear()
+        assert cache.has("a") is False
+        assert cache.has("b") is False
+    finally:
+        cache.close()

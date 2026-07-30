@@ -40,7 +40,7 @@ async def test_anthropic_provider_missing_key_raises_error():
 
 @pytest.mark.asyncio
 async def test_real_web_search_tool_keyless_fallback():
-    search_tool = RealWebSearchTool(api_key="")
+    search_tool = RealWebSearchTool()
     result = await search_tool.execute(query="Quantum computing benchmarks")
 
     assert isinstance(result, ToolResult)

@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     
     # Third-party Integrations
     SERPER_API_KEY: str | None = None
+    TAVILY_API_KEY: str | None = None
+
+    # Cache / Persistence
+    REDIS_URL: str | None = None
+    SQLITE_DB_PATH: str = "research_cache.db"
 
     # Load from .env file if it exists
     model_config = SettingsConfigDict(

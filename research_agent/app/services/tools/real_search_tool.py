@@ -14,12 +14,14 @@ class RealWebSearchTool(BaseTool):
     Falls back gracefully to mock results if API key is not present.
     """
 
-    def __init__(self, api_key: Optional[str] = None):
+    def __init__(self, serper_key: Optional[str] = None, tavily_key: Optional[str] = None, prefer: str = ""):
         super().__init__(
             name="RealWebSearchTool",
-            description="Performs live web search queries across internet indexes."
+            description="Performs live web search queries across internet indexes via Serper or Tavily."
         )
-        self.api_key = api_key or os.environ.get("SERPER_API_KEY", os.environ.get("TAVILY_API_KEY", ""))
+        self.serper_key = serper_key or os.environ.get("SERPER_API_KEY", "")
+        self.tavily_key = tavily_key or os.environ.get("TAVILY_API_KEY", "")
+        self.prefer = prefer.lower()
 
     async def _run(self, query: str = "", **kwargs) -> Any:
         if not query or not query.strip():
@@ -28,7 +30,10 @@ class RealWebSearchTool(BaseTool):
         clean_query = query.strip()
         logger.info(f"Executing RealWebSearchTool for: '{clean_query[:50]}...'")
 
-        if not self.api_key:
+        has_serper = bool(self.serper_key)
+        has_tavily = bool(self.tavily_key)
+
+        if not has_serper and not has_tavily:
             logger.info("No SERPER_API_KEY or TAVILY_API_KEY set. Returning fallback structured search items.")
             mock_items = [
                 SearchResultItem(
@@ -46,14 +51,22 @@ class RealWebSearchTool(BaseTool):
             ]
             return SearchResponse(query=clean_query, results=mock_items, total_results=len(mock_items))
 
-        # Serper API integration call
+        if self.prefer == "tavily" and has_tavily:
+            return await self._search_tavily(clean_query)
+        if self.prefer == "serper" and has_serper:
+            return await self._search_serper(clean_query)
+        if has_tavily:
+            return await self._search_tavily(clean_query)
+        return await self._search_serper(clean_query)
+
+    async def _search_serper(self, query: str) -> SearchResponse:
         try:
             url = "https://google.serper.dev/search"
             headers = {
-                "X-API-KEY": self.api_key,
+                "X-API-KEY": self.serper_key,
                 "Content-Type": "application/json"
             }
-            payload = {"q": clean_query, "num": 5}
+            payload = {"q": query, "num": 5}
 
             async with httpx.AsyncClient(timeout=15.0) as client:
                 res = await client.post(url, headers=headers, json=payload)
@@ -71,12 +84,40 @@ class RealWebSearchTool(BaseTool):
                         )
                     )
 
-                return SearchResponse(
-                    query=clean_query,
-                    results=results,
-                    total_results=len(results)
-                )
+                return SearchResponse(query=query, results=results, total_results=len(results))
 
         except Exception as e:
-            logger.error(f"Live search API request failed: {e}.")
-            raise Exception(f"Live search API failed: {str(e)}")
+            logger.error(f"Serper API request failed: {e}.")
+            raise Exception(f"Serper API failed: {str(e)}")
+
+    async def _search_tavily(self, query: str) -> SearchResponse:
+        try:
+            url = "https://api.tavily.com/search"
+            payload = {
+                "api_key": self.tavily_key,
+                "query": query,
+                "search_depth": "basic",
+                "max_results": 5
+            }
+
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                res = await client.post(url, json=payload)
+                res.raise_for_status()
+                data = res.json()
+
+                results = []
+                for item in data.get("results", []):
+                    results.append(
+                        SearchResultItem(
+                            title=item.get("title", "Untitled"),
+                            snippet=item.get("content", ""),
+                            url=item.get("url", "https://example.com"),
+                            score=item.get("score", 0.85)
+                        )
+                    )
+
+                return SearchResponse(query=query, results=results, total_results=len(results))
+
+        except Exception as e:
+            logger.error(f"Tavily API request failed: {e}.")
+            raise Exception(f"Tavily API failed: {str(e)}")
