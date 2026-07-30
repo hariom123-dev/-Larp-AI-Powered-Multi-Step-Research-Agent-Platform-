@@ -142,18 +142,30 @@ def get_llm_provider(provider_name: Optional[str] = None) -> BaseLLMProvider:
     """
     Factory function to instantiate the configured LLM provider adapter.
     Falls back gracefully to MockLLMProvider if no valid API key is present.
+    When no provider_name is specified, auto-detects any available API key.
     """
-    target = (provider_name or getattr(settings, "LLM_PROVIDER", "mock")).lower()
+    target = provider_name.lower() if provider_name else "auto"
 
-    if target == "openai" and (os.environ.get("OPENAI_API_KEY") or getattr(settings, "OPENAI_API_KEY", "")):
-        logger.info("Initializing OpenAI LLM Provider.")
+    if target == "openai":
+        _check = settings.OPENAI_API_KEY or os.environ.get("OPENAI_API_KEY", "")
+        if _check:
+            return OpenAIProvider()
+    elif target == "gemini":
+        _check = settings.GEMINI_API_KEY or os.environ.get("GEMINI_API_KEY", "")
+        if _check:
+            return GeminiProvider()
+    elif target == "anthropic":
+        _check = settings.ANTHROPIC_API_KEY or os.environ.get("ANTHROPIC_API_KEY", "")
+        if _check:
+            return AnthropicProvider()
+
+    # Auto-detect: probe all providers in priority order
+    if settings.OPENAI_API_KEY or os.environ.get("OPENAI_API_KEY", ""):
         return OpenAIProvider()
-    elif target == "gemini" and (os.environ.get("GEMINI_API_KEY") or getattr(settings, "GEMINI_API_KEY", "")):
-        logger.info("Initializing Gemini LLM Provider.")
+    if settings.GEMINI_API_KEY or os.environ.get("GEMINI_API_KEY", ""):
         return GeminiProvider()
-    elif target == "anthropic" and (os.environ.get("ANTHROPIC_API_KEY") or getattr(settings, "ANTHROPIC_API_KEY", "")):
-        logger.info("Initializing Anthropic LLM Provider.")
+    if settings.ANTHROPIC_API_KEY or os.environ.get("ANTHROPIC_API_KEY", ""):
         return AnthropicProvider()
-    
-    logger.info(f"No active API keys found for '{target}'. Falling back to MockLLMProvider.")
+
+    logger.info("No active API keys found. Falling back to MockLLMProvider.")
     return MockLLMProvider()

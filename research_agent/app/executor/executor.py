@@ -13,6 +13,7 @@ from research_agent.app.services.tools import (
 )
 
 from research_agent.app.memory import BaseCache, InMemoryCache
+from research_agent.app.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -39,9 +40,16 @@ class ResearchExecutorAgent:
             self.tools = tool_registry
         else:
             from research_agent.app.services.tools.scraper_tool import WebScraperTool
-            # Default tool registry with mock tool interfaces and WebScraperTool
+            from research_agent.app.services.tools.real_search_tool import RealWebSearchTool
+
+            has_search_key = bool(settings.SERPER_API_KEY or settings.TAVILY_API_KEY)
+            search_tool: BaseTool = RealWebSearchTool(
+                serper_key=settings.SERPER_API_KEY or "",
+                tavily_key=settings.TAVILY_API_KEY or ""
+            ) if has_search_key else MockSearchTool()
+
             self.tools: Dict[str, BaseTool] = {
-                "search": MockSearchTool(),
+                "search": search_tool,
                 "scraper": WebScraperTool(),
                 "fact_check": MockFactCheckTool(),
                 "summary": MockSummaryTool(),
