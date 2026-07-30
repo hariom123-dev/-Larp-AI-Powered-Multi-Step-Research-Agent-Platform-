@@ -41,11 +41,19 @@ class OpenAIProvider(BaseLLMProvider):
             "temperature": 0.3
         }
 
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            resp = await client.post(self.endpoint, headers=headers, json=payload)
-            resp.raise_for_status()
-            data = resp.json()
-            return data["choices"][0]["message"]["content"].strip()
+        import asyncio
+        max_retries = 3
+        for attempt in range(max_retries):
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                resp = await client.post(self.endpoint, headers=headers, json=payload)
+                if resp.status_code == 429 and attempt < max_retries - 1:
+                    wait = 2 ** attempt
+                    logger.warning(f"OpenAI rate limited (429). Retrying in {wait}s...")
+                    await asyncio.sleep(wait)
+                    continue
+                resp.raise_for_status()
+                data = resp.json()
+                return data["choices"][0]["message"]["content"].strip()
 
     async def generate_structured(self, prompt: str, schema: Type[T], system_prompt: Optional[str] = None) -> T:
         schema_json = json.dumps(schema.model_json_schema())
