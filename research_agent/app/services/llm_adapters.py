@@ -60,7 +60,7 @@ class GeminiProvider(BaseLLMProvider):
     Google Gemini API adapter implementing BaseLLMProvider via httpx async HTTP.
     """
 
-    def __init__(self, api_key: Optional[str] = None, model: str = "gemini-1.5-flash"):
+    def __init__(self, api_key: Optional[str] = None, model: str = "gemini-2.0-flash"):
         self.api_key = api_key or getattr(settings, "GEMINI_API_KEY", "") or os.environ.get("GEMINI_API_KEY", "")
         self.model = model
 
@@ -78,16 +78,24 @@ class GeminiProvider(BaseLLMProvider):
         payload = {"contents": contents}
         headers = {"Content-Type": "application/json"}
 
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            resp = await client.post(url, headers=headers, json=payload)
-            resp.raise_for_status()
-            data = resp.json()
-            candidates = data.get("candidates", [])
-            if candidates and "content" in candidates[0]:
-                parts = candidates[0]["content"].get("parts", [])
-                if parts:
-                    return parts[0].get("text", "").strip()
-            return ""
+        import asyncio
+        max_retries = 3
+        for attempt in range(max_retries):
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                resp = await client.post(url, headers=headers, json=payload)
+                if resp.status_code == 429 and attempt < max_retries - 1:
+                    wait = 2 ** attempt
+                    logger.warning(f"Gemini rate limited (429). Retrying in {wait}s...")
+                    await asyncio.sleep(wait)
+                    continue
+                resp.raise_for_status()
+                data = resp.json()
+                candidates = data.get("candidates", [])
+                if candidates and "content" in candidates[0]:
+                    parts = candidates[0]["content"].get("parts", [])
+                    if parts:
+                        return parts[0].get("text", "").strip()
+                return ""
 
     async def generate_structured(self, prompt: str, schema: Type[T], system_prompt: Optional[str] = None) -> T:
         schema_json = json.dumps(schema.model_json_schema())
