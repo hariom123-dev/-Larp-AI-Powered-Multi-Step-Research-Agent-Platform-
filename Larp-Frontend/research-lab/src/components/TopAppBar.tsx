@@ -49,7 +49,7 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
 
   let title = 'Research Lab';
   if (activeTab === 'new') {
-    title = 'New Research';
+    title = 'Research Lab';
   } else if (activeTab === 'chat' && activeProject) {
     title = activeProject.title || 'Research Assistant';
   } else if (activeTab === 'library') {
@@ -65,7 +65,9 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
   const userInitial = authUser?.name ? authUser.name.charAt(0).toUpperCase() : null;
 
   return (
-    <header className="bg-[#090D16]/95 backdrop-blur-md sticky top-0 border-b border-[#1B2536] flex justify-between items-center h-14 px-6 w-full z-10 shrink-0">
+    <header className={`sticky top-0 flex justify-between items-center h-14 px-6 w-full z-10 shrink-0 select-none ${
+      activeTab === 'new' ? 'bg-transparent' : 'bg-[#090D16]/95 backdrop-blur-md border-b border-[#1B2536]'
+    }`}>
       {/* Mobile Menu Toggle & Title */}
       <div className="flex items-center gap-3 min-w-0">
         <button
@@ -83,7 +85,7 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
           {activeTab === 'bibliography' && (
             <span className="material-symbols-outlined text-primary text-[18px]">description</span>
           )}
-          <h2 className="font-semibold text-[14px] text-white tracking-tight truncate">
+          <h2 className={`font-semibold text-white tracking-tight truncate ${activeTab === 'new' ? 'text-[17px] font-medium' : 'text-[14px]'}`}>
             {title}
           </h2>
         </div>
