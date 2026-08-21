@@ -58,10 +58,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setIsOpenMobile(false);
   };
 
-  const bottomNavItems: { id: ActiveTab; label: string; icon: string; fillIcon?: boolean }[] = [
+  const mainNavItems: { id: ActiveTab; label: string; icon: string; fillIcon?: boolean }[] = [
     { id: 'library', label: 'Library', icon: 'book', fillIcon: activeTab === 'library' || activeTab === 'bibliography' },
     { id: 'history', label: 'History', icon: 'history' },
-    { id: 'settings', label: 'Settings & Config', icon: 'settings' }
+    { id: 'settings', label: 'Settings', icon: 'settings' }
   ];
 
   // Select the last 6 recent research sessions to show in sidebar
@@ -69,7 +69,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const userInitial = authUser?.name ? authUser.name.charAt(0).toUpperCase() : null;
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#070B13] text-[#E5E7EB] font-sans">
+    <div className="flex flex-col h-full bg-[#0D0F12] text-[#E5E7EB] font-sans border-r border-[#1B2536]">
       {/* Brand Header */}
       <div className="p-4 pt-6 pb-4 flex items-center gap-3">
         <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold">
@@ -81,23 +81,70 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* Primary Actions (New Research) */}
-      <div className="px-3 mb-4">
+      {/* Primary Action (New Research Button) */}
+      <div className="px-3 mb-2">
         <button
           onClick={() => handleTabClick('new')}
-          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-[#111A2E] hover:bg-[#1A263E] border border-primary/20 hover:border-primary/40 text-primary font-semibold text-[13px] transition-all duration-200 text-left outline-none cursor-pointer group shadow-xs"
+          className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 font-semibold text-[13px] transition-all duration-150 text-left outline-none cursor-pointer group"
         >
-          <span className="material-symbols-outlined text-[18px] group-hover:scale-110 transition-transform">add</span>
+          <span className="material-symbols-outlined text-[18px] text-zinc-400 group-hover:text-white transition-colors">add</span>
           <span>New Research</span>
         </button>
       </div>
 
-      {/* Scrollable Navigation Body */}
-      <div className="flex-1 overflow-y-auto px-2 space-y-6 scrollbar-none">
-        {/* Recent Section */}
+      {/* Main menu navigation items listed directly below the New Research button */}
+      <div className="px-2 py-2 space-y-0.5">
+        {mainNavItems.map((item) => {
+          const isActive =
+            item.id === 'library'
+              ? activeTab === 'library' || activeTab === 'bibliography'
+              : activeTab === item.id;
+
+          return (
+            <button
+              key={item.id}
+              onClick={() => handleTabClick(item.id)}
+              className={`w-full flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-left text-[13px] transition-all duration-150 outline-none cursor-pointer ${
+                isActive
+                  ? 'bg-zinc-800/60 text-white font-medium'
+                  : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/40'
+              }`}
+            >
+              <span
+                className={`material-symbols-outlined text-[18px] shrink-0 text-zinc-500 ${
+                  isActive ? 'text-primary' : ''
+                }`}
+              >
+                {item.icon}
+              </span>
+              <span className="truncate">{item.label}</span>
+            </button>
+          );
+        })}
+
+        {/* Dedicated prominent Wallet choice with gold icon */}
+        <button
+          onClick={() => handleTabClick('settings')}
+          className={`w-full flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-left text-[13px] transition-all duration-150 outline-none cursor-pointer ${
+            activeTab === 'settings'
+              ? 'bg-zinc-800/60 text-white font-medium'
+              : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/40'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[18px] shrink-0 text-amber-500 fill-1">
+            account_balance_wallet
+          </span>
+          <span className="truncate">Wallet & Payments</span>
+        </button>
+      </div>
+
+      <div className="h-px bg-zinc-900/80 mx-3 my-2" />
+
+      {/* Scrollable Recent Threads Body */}
+      <div className="flex-1 overflow-y-auto px-2 space-y-4 scrollbar-none">
         {recentProjects.length > 0 && (
           <div className="space-y-1">
-            <div className="px-3 mb-1.5 flex items-center justify-between">
+            <div className="px-3.5 mb-1.5 flex items-center justify-between">
               <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-500">Recent Threads</span>
             </div>
             <div className="space-y-0.5">
@@ -107,9 +154,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <button
                     key={project.id}
                     onClick={() => handleRecentClick(project)}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-[13px] transition-all duration-150 outline-none cursor-pointer ${
+                    className={`w-full flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-left text-[13px] transition-all duration-150 outline-none cursor-pointer ${
                       isProjectActive
-                        ? 'bg-[#18233C]/80 text-white font-medium'
+                        ? 'bg-zinc-800/60 text-white font-medium'
                         : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/40'
                     }`}
                   >
@@ -123,54 +170,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
       </div>
 
-      {/* Pinned Bottom Controls & Account Options */}
-      <div className="p-2 border-t border-zinc-900 bg-black/10 space-y-2">
-        {/* Navigation items */}
-        <nav className="space-y-0.5">
-          {bottomNavItems.map((item) => {
-            const isActive =
-              item.id === 'library'
-                ? activeTab === 'library' || activeTab === 'bibliography'
-                : activeTab === item.id;
-
-            return (
-              <button
-                key={item.id}
-                onClick={() => handleTabClick(item.id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-[13px] transition-all duration-150 outline-none cursor-pointer ${
-                  isActive
-                    ? 'bg-[#18233C]/80 text-white font-medium'
-                    : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/40'
-                }`}
-              >
-                <span
-                  className={`material-symbols-outlined text-[18px] shrink-0 text-zinc-500 ${
-                    item.fillIcon || isActive ? 'fill-1 text-primary' : ''
-                  }`}
-                >
-                  {item.icon}
-                </span>
-                <span className="truncate">{item.label}</span>
-              </button>
-            );
-          })}
-
-          {/* Prominent Wallet Navigation Option */}
-          <button
-            onClick={() => handleTabClick('settings')}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-[13px] transition-all duration-150 outline-none cursor-pointer ${
-              activeTab === 'settings'
-                ? 'bg-[#18233C]/80 text-white font-medium'
-                : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/40'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[18px] shrink-0 text-zinc-500 fill-1 text-primary">
-              account_balance_wallet
-            </span>
-            <span className="truncate">Wallet & Payments</span>
-          </button>
-        </nav>
-
+      {/* Bottom controls panel */}
+      <div className="p-2 border-t border-zinc-900 bg-black/10 space-y-2 shrink-0">
         {/* Upgrade Plan Button */}
         <button
           onClick={onUpgradeClick}
@@ -245,7 +246,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Desktop Sidebar Rail */}
-      <aside className="w-[240px] h-screen sticky left-0 top-0 border-r border-[#1B2536] hidden md:flex flex-col shrink-0 z-20 overflow-hidden shadow-xl">
+      <aside className="w-[240px] h-screen sticky left-0 top-0 hidden md:flex flex-col shrink-0 z-20 overflow-hidden shadow-xl">
         {sidebarContent}
       </aside>
 
@@ -256,7 +257,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setIsOpenMobile(false)}
           />
-          <aside className="relative w-[240px] h-full flex flex-col z-10 shadow-2xl border-r border-zinc-900">
+          <aside className="relative w-[240px] h-full flex flex-col z-10 shadow-2xl">
             <button
               onClick={() => setIsOpenMobile(false)}
               className="absolute top-4 right-4 p-1 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-900"

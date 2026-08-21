@@ -40,7 +40,38 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({ onSynthesize }
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-start p-6 md:p-12 overflow-y-auto bg-[#090D16] text-[#E5E7EB]">
+    <div
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsHoveringDropzone(true);
+      }}
+      className="flex-1 flex flex-col items-center justify-start p-6 md:p-12 overflow-y-auto bg-[#090D16] text-[#E5E7EB] relative"
+    >
+      {/* Full Screen File Drop Overlay (only shown during active file drags) */}
+      {isHoveringDropzone && (
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsHoveringDropzone(true);
+          }}
+          onDragLeave={() => setIsHoveringDropzone(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsHoveringDropzone(false);
+            handleFileUpload(e.dataTransfer.files);
+          }}
+          className="fixed inset-0 bg-[#090D16]/90 border-4 border-dashed border-primary backdrop-blur-xs z-50 flex flex-col items-center justify-center text-center p-6 transition-all"
+        >
+          <span className="material-symbols-outlined text-[48px] text-primary mb-3 animate-bounce">
+            cloud_upload
+          </span>
+          <h3 className="font-bold text-[20px] text-white mb-1">Drop Materials Here</h3>
+          <p className="text-[13px] text-zinc-400 max-w-sm leading-relaxed">
+            Release to instantly attach these reference documents to your new research protocol.
+          </p>
+        </div>
+      )}
+
       <div className="w-full max-w-[720px] flex flex-col gap-10 my-auto py-10">
         {/* Modern AI Assistant Welcome Header */}
         <div className="text-center space-y-3">
@@ -84,7 +115,7 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({ onSynthesize }
                   <button
                     type="button"
                     onClick={() => removeFile(file.id)}
-                    className="hover:text-red-400 ml-1 text-[13px] font-bold outline-none"
+                    className="hover:text-red-400 ml-1 text-[13px] font-bold outline-none cursor-pointer"
                   >
                     ×
                   </button>
@@ -184,32 +215,6 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({ onSynthesize }
               </button>
             ))}
           </div>
-        </div>
-
-        {/* Quiet Drag and Drop Zone */}
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsHoveringDropzone(true);
-          }}
-          onDragLeave={() => setIsHoveringDropzone(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsHoveringDropzone(false);
-            handleFileUpload(e.dataTransfer.files);
-          }}
-          onClick={() => fileInputRef.current?.click()}
-          className={`border border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
-            isHoveringDropzone
-              ? 'border-primary bg-[#131E35]'
-              : 'border-[#1F2E49] bg-[#070B13] hover:bg-[#0D1525]'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[20px] text-primary mb-2">cloud_upload</span>
-          <h4 className="font-semibold text-[13px] text-white mb-0.5">Upload Source Materials</h4>
-          <p className="text-[11px] text-zinc-500 max-w-sm">
-            Drag and drop research PDFs, CSV datasets, or reference docs to use local source context.
-          </p>
         </div>
       </div>
     </div>
