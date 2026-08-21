@@ -698,7 +698,11 @@ export default function App() {
         />
 
         {activeTab === 'new' && (
-          <NewResearchView onSynthesize={handleSynthesize} />
+          <NewResearchView
+            onSynthesize={handleSynthesize}
+            isLoggedIn={!!authUser}
+            onAuthRequired={() => setIsAuthModalOpen(true)}
+          />
         )}
 
         {activeTab === 'chat' && activeProject && (

@@ -4,9 +4,15 @@ import { ResearchMode, AttachedFile } from '../types';
 
 interface NewResearchViewProps {
   onSynthesize: (query: string, mode: ResearchMode, attachedFiles: AttachedFile[]) => void;
+  isLoggedIn?: boolean;
+  onAuthRequired?: () => void;
 }
 
-export const NewResearchView: React.FC<NewResearchViewProps> = ({ onSynthesize }) => {
+export const NewResearchView: React.FC<NewResearchViewProps> = ({
+  onSynthesize,
+  isLoggedIn = false,
+  onAuthRequired
+}) => {
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState<ResearchMode>('quick');
   const [attachedFiles, setAttachedFiles] = useState<AttachedFile[]>([]);
@@ -16,6 +22,10 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({ onSynthesize }
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!query.trim()) return;
+    if (mode === 'deep' && !isLoggedIn) {
+      onAuthRequired?.();
+      return;
+    }
     onSynthesize(query, mode, attachedFiles);
   };
 
@@ -38,8 +48,12 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({ onSynthesize }
     setAttachedFiles((prev) => prev.filter((f) => f.id !== id));
   };
 
-  const toggleMode = () => {
-    setMode((prev) => (prev === 'quick' ? 'deep' : 'quick'));
+  const handleModeToggle = (targetMode: ResearchMode) => {
+    if (targetMode === 'deep' && !isLoggedIn) {
+      onAuthRequired?.();
+      return;
+    }
+    setMode(targetMode);
   };
 
   const suggestionChips = [
@@ -71,7 +85,7 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({ onSynthesize }
             setIsHoveringDropzone(false);
             handleFileUpload(e.dataTransfer.files);
           }}
-          className="fixed inset-0 bg-[#090D16]/90 border-4 border-dashed border-primary backdrop-blur-xs z-50 flex flex-col items-center justify-center text-center p-6"
+          className="fixed inset-0 bg-[#000000]/90 border-4 border-dashed border-primary backdrop-blur-xs z-50 flex flex-col items-center justify-center text-center p-6"
         >
           <span className="material-symbols-outlined text-[48px] text-primary mb-3 animate-bounce">
             cloud_upload
@@ -85,7 +99,7 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({ onSynthesize }
 
       <div className="w-full max-w-[620px] flex flex-col gap-6 items-center">
         {/* Modern AI Assistant Welcome Header */}
-        <h2 className="text-[30px] md:text-[34px] font-medium text-white tracking-tight leading-tight text-center font-sans mb-2">
+        <h2 className="text-[30px] md:text-[34px] font-medium text-white tracking-tight leading-tight text-center font-sans mb-2 animate-fade-in">
           What would you like to research?
         </h2>
 
@@ -106,6 +120,23 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({ onSynthesize }
             placeholder="Ask a research question..."
             className="w-full bg-transparent border-none focus:outline-none focus:ring-0 resize-none min-h-[90px] p-2 text-[14.5px] text-white placeholder-zinc-500 font-sans leading-relaxed"
           />
+
+          {/* Locked Deep Search Inline Notification Panel */}
+          {!isLoggedIn && mode === 'deep' && (
+            <div className="flex items-center gap-2.5 mx-2 mb-3 p-3 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl text-[11.5px] leading-relaxed animate-fade-in">
+              <span className="material-symbols-outlined text-[15px] text-amber-500 shrink-0">lock</span>
+              <div className="flex-1 min-w-0">
+                <span className="font-semibold text-white">Deep Dive Protocol Locked.</span> Sign in or create a free account to execute long-running agents.
+              </div>
+              <button
+                type="button"
+                onClick={onAuthRequired}
+                className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-black font-bold text-[10px] uppercase tracking-wider rounded-md transition-colors cursor-pointer outline-none shrink-0"
+              >
+                Sign In
+              </button>
+            </div>
+          )}
 
           {/* Attached Files chip list inside composer */}
           {attachedFiles.length > 0 && (
@@ -132,6 +163,43 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({ onSynthesize }
           {/* Composer Controls Bar */}
           <div className="flex items-center justify-between gap-3 px-1 mt-1">
             <div className="flex items-center gap-2">
+              {/* Clean Research Mode Toggle */}
+              <div className="flex items-center bg-[#070B13] rounded-lg p-0.5 border border-[#1F2E49]">
+                <button
+                  type="button"
+                  onClick={() => handleModeToggle('quick')}
+                  className={`px-3 py-1.5 rounded-md text-[10px] font-bold tracking-wider uppercase flex items-center gap-1.5 transition-all cursor-pointer outline-none ${
+                    mode === 'quick'
+                      ? 'bg-[#172237] text-white shadow-xs'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[13px]">speed</span>
+                  Quick Scan
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleModeToggle('deep')}
+                  className={`px-3 py-1.5 rounded-md text-[10px] font-bold tracking-wider uppercase flex items-center gap-1.5 transition-all cursor-pointer outline-none relative ${
+                    mode === 'deep'
+                      ? 'bg-[#172237] text-white shadow-xs'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[13px]">plumbing</span>
+                  <span>Deep Dive</span>
+                  {!isLoggedIn && (
+                    <span
+                      className="material-symbols-outlined text-[11px] text-amber-500 shrink-0 select-none ml-0.5"
+                      title="Requires Account Authentication"
+                    >
+                      lock
+                    </span>
+                  )}
+                </button>
+              </div>
+
               {/* Attach File Button (Paperclip) */}
               <input
                 type="file"
@@ -149,26 +217,6 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({ onSynthesize }
               >
                 <span className="material-symbols-outlined text-[18px]">attach_file</span>
               </button>
-
-              {/* Mode Toggle Button (Contrast/Split Icon) */}
-              <button
-                type="button"
-                onClick={toggleMode}
-                className={`w-8.5 h-8.5 rounded-full flex items-center justify-center border transition-all cursor-pointer outline-none ${
-                  mode === 'deep'
-                    ? 'bg-primary text-white border-primary shadow-sm'
-                    : 'text-zinc-400 hover:text-white bg-[#172237]/40 hover:bg-[#172237] border-[#253550]/60'
-                }`}
-                title={mode === 'deep' ? 'Mode: Deep Dive' : 'Mode: Quick Scan'}
-              >
-                <span className="material-symbols-outlined text-[18px]">contrast</span>
-              </button>
-              
-              {mode === 'deep' && (
-                <span className="text-[10px] font-bold text-primary tracking-wider uppercase ml-1 animate-pulse">
-                  Deep search active
-                </span>
-              )}
             </div>
 
             {/* Submit Action Button (Circular Up Arrow) */}
@@ -186,7 +234,7 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({ onSynthesize }
           </div>
         </form>
 
-        {/* Centered Suggested Chips matching the mockup exact items */}
+        {/* Centered Suggested Chips */}
         <div className="flex flex-wrap gap-2 justify-center max-w-[580px] mt-2">
           {suggestionChips.map((chip, idx) => (
             <button
