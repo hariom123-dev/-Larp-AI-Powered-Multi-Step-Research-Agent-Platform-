@@ -97,4 +97,4 @@ export interface Collection {
   projectIds: string[];
 }
 
-export type ActiveTab = 'new' | 'chat' | 'history' | 'library' | 'bibliography' | 'settings';
+export type ActiveTab = 'new' | 'chat' | 'history' | 'library' | 'bibliography' | 'settings' | 'agents';

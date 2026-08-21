@@ -744,6 +744,13 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'agents' && (
+          <div className="flex-1 overflow-y-auto p-8 md:p-14 bg-[#0A0A0A] text-[#E5E7EB]">
+            <h2 className="text-[28px] font-medium text-[#DDDDDD] tracking-wide mb-8">AI Agents Directory</h2>
+            <p className="text-[#888888]">Autonomous agents configured for the network.</p>
+          </div>
+        )}
+
         {activeTab === 'settings' && (
           <SettingsView
             defaultMode={defaultMode}
