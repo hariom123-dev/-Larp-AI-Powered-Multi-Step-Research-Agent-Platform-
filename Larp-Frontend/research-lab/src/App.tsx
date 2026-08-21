@@ -675,7 +675,7 @@ export default function App() {
         projects={projects}
         onSelectProject={handleSelectProject}
         authUser={authUser}
-        onProfileClick={onProfileClick}
+        onProfileClick={handleProfileClick}
         onLogout={handleLogout}
       />
 
