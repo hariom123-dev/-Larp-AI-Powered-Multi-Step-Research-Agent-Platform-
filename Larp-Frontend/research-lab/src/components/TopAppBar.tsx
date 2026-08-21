@@ -15,6 +15,7 @@ interface TopAppBarProps {
   authUser?: { email: string; name: string } | null;
   onProfileClick?: () => void;
   onLogout?: () => void;
+  onDownloadExport?: (jobId: string, format: 'pdf' | 'markdown' | 'html') => void;
 }
 
 export const TopAppBar: React.FC<TopAppBarProps> = ({
@@ -29,7 +30,8 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
   onNewResearchClick,
   authUser,
   onProfileClick,
-  onLogout
+  onLogout,
+  onDownloadExport
 }) => {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
@@ -92,12 +94,32 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
         {(activeTab === 'chat' || activeTab === 'bibliography') && (
           <nav className="hidden sm:flex items-center gap-2">
             <button
-              onClick={onExportPdf}
+              onClick={() => {
+                if (activeProject) {
+                  if (onDownloadExport) {
+                    onDownloadExport(activeProject.id, 'pdf');
+                  } else {
+                    onExportPdf();
+                  }
+                }
+              }}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0D1525] border border-[#1B2536] text-zinc-300 hover:text-white rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors outline-none cursor-pointer"
-              title="Export Research PDF"
+              title="Download PDF Report"
             >
               <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
-              <span>Export PDF</span>
+              <span>Download PDF</span>
+            </button>
+            <button
+              onClick={() => {
+                if (activeProject && onDownloadExport) {
+                  onDownloadExport(activeProject.id, 'markdown');
+                }
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0D1525] border border-[#1B2536] text-zinc-300 hover:text-white rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors outline-none cursor-pointer"
+              title="Download Markdown Report"
+            >
+              <span className="material-symbols-outlined text-[16px]">description</span>
+              <span>Download MD</span>
             </button>
             <button
               onClick={onShare}

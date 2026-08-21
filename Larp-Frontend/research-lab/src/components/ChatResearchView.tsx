@@ -12,6 +12,7 @@ interface ChatResearchViewProps {
   isSynthesizing: boolean;
   livePipelineSteps: PipelineStep[];
   livePayments: PaymentReceipt[];
+  onCancelResearch?: (jobId: string) => void;
 }
 
 export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
@@ -21,6 +22,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
   isSynthesizing,
   livePipelineSteps,
   livePayments,
+  onCancelResearch,
 }) => {
   const [refineText, setRefineText] = useState('');
   const [highlightedSourceIndex, setHighlightedSourceIndex] = useState<number | null>(null);
@@ -346,16 +348,27 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
 
             {/* Loading Indicator */}
             {isSynthesizing && (
-              <div className="flex gap-4 items-start pl-1 py-2">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 animate-pulse">
-                  <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
-                </div>
-                <div className="flex-1">
-                  <span className="text-[9px] font-bold text-zinc-500 tracking-wider uppercase block mb-1">Synthesizing</span>
-                  <div className="text-[14px] text-zinc-400 font-medium animate-pulse">
-                    Running 5-step research pipeline — querying nodes, validating, and writing synthesis...
+              <div className="flex gap-4 items-center justify-between pl-1 py-2 bg-[#0D1525]/40 border border-[#1B2536] p-4 rounded-xl">
+                <div className="flex gap-4 items-start flex-1 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 animate-pulse mt-0.5">
+                    <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="text-[9px] font-bold text-zinc-500 tracking-wider uppercase block mb-1">Synthesizing</span>
+                    <div className="text-[13px] text-zinc-300 font-medium animate-pulse leading-relaxed">
+                      Running 5-step research pipeline — querying nodes, validating, and writing synthesis...
+                    </div>
                   </div>
                 </div>
+                {onCancelResearch && (
+                  <button
+                    type="button"
+                    onClick={() => onCancelResearch(project.id)}
+                    className="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 hover:border-red-500/40 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer outline-none shrink-0"
+                  >
+                    Cancel
+                  </button>
+                )}
               </div>
             )}
 

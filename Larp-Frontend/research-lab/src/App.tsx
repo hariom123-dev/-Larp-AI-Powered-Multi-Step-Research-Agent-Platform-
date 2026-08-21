@@ -45,7 +45,121 @@ export default function App() {
 
   const activeProject = projects.find((p) => p.id === activeProjectId) || projects[0] || null;
 
+  const fetchHistory = async () => {
+    const token = localStorage.getItem('access_token');
+    if (!token) return;
+    try {
+      const res = await fetch('/api/v1/research/history?page=1&page_size=50', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const envelope = await res.json();
+        const items = envelope.data?.items || [];
+        
+        const projectPromises = items.map(async (item: any) => {
+          try {
+            const detailRes = await fetch(`/api/v1/research/${item.id}`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (detailRes.ok) {
+              const detailEnvelope = await detailRes.json();
+              const job = detailEnvelope.data;
+              
+              const sources = (job.sources || []).map((s: any, idx: number) => ({
+                id: s.id,
+                index: idx + 1,
+                title: s.title || s.domain || 'Source Reference',
+                authors: 'Unknown',
+                year: new Date(s.created_at).getFullYear(),
+                journal: s.domain || 'Web Search',
+                relevance: s.relevance_score || 0.8,
+                doi: '',
+                url: s.url,
+                tags: [s.domain || 'web'].filter(Boolean)
+              }));
+
+              const messages = [
+                {
+                  id: `msg-${job.id}-u`,
+                  role: 'user' as const,
+                  content: job.query,
+                  timestamp: new Date(job.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                }
+              ];
+
+              if (job.report) {
+                messages.push({
+                  id: `msg-${job.id}-a`,
+                  role: 'assistant' as const,
+                  title: job.report.title || job.title,
+                  content: job.report.content_markdown,
+                  timestamp: new Date(job.report.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                });
+              }
+
+              return {
+                id: job.id,
+                title: job.title,
+                description: job.query,
+                query: job.query,
+                mode: job.depth === 'deep' ? 'deep' : 'quick',
+                createdAt: job.created_at,
+                updatedAt: job.updated_at,
+                dateLabel: new Date(job.created_at).toLocaleDateString() === new Date().toLocaleDateString() ? 'Today' : 'Earlier',
+                status: job.status === 'completed' ? 'completed' : job.status === 'failed' ? 'failed' : 'synthesizing',
+                category: 'Academic Research',
+                isStarred: job.config?.isStarred || false,
+                isShared: job.config?.isShared || false,
+                messages,
+                sources,
+                attachedFiles: []
+              };
+            }
+          } catch (err) {
+            console.error(`Failed to fetch details for job ${item.id}:`, err);
+          }
+          return null;
+        });
+        
+        const loadedProjects = (await Promise.all(projectPromises)).filter(Boolean) as ResearchProject[];
+        if (loadedProjects.length > 0) {
+          setProjects(loadedProjects);
+          if (loadedProjects[0]) {
+            setActiveProjectId(loadedProjects[0].id);
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load history:', err);
+    }
+  };
+
   useEffect(() => {
+    const initAuthAndHistory = async () => {
+      const token = localStorage.getItem('access_token');
+      if (token) {
+        try {
+          const meRes = await fetch('/api/v1/auth/me', {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (meRes.ok) {
+            const meData = await meRes.json();
+            setAuthUser({
+              email: meData.email,
+              name: meData.name || meData.email.split('@')[0],
+            });
+          } else {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+          }
+        } catch {
+          // Ignore offline check failures
+        }
+      }
+    };
+
+    initAuthAndHistory();
+
     return () => {
       if (wsRef.current) {
         wsRef.current.close();
@@ -53,6 +167,15 @@ export default function App() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (authUser) {
+      fetchHistory();
+    } else {
+      setProjects(INITIAL_PROJECTS);
+      setActiveProjectId('quantum-2024');
+    }
+  }, [authUser]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -80,7 +203,18 @@ export default function App() {
     showToast('Starred status updated.');
   };
 
-  const handleDeleteProject = (id: string) => {
+  const handleDeleteProject = async (id: string) => {
+    const token = localStorage.getItem('access_token');
+    if (token && !id.startsWith('project-') && !id.startsWith('quantum-') && !id.startsWith('climate-') && !id.startsWith('solid-') && !id.startsWith('neural-')) {
+      try {
+        await fetch(`/api/v1/research/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+      } catch (err) {
+        console.error('Failed to delete job from backend:', err);
+      }
+    }
     setProjects((prev) => prev.filter((p) => p.id !== id));
     showToast('Research thread deleted.');
   };
@@ -457,6 +591,69 @@ export default function App() {
     showToast('Research thread archived to library.');
   };
 
+  const handleCancelResearch = async (jobId: string) => {
+    const token = localStorage.getItem('access_token');
+    try {
+      const res = await fetch(`/api/v1/research/${jobId}/cancel`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        }
+      });
+      if (res.ok) {
+        showToast('Research job cancelled.');
+        setProjects((prev) =>
+          prev.map((p) => (p.id === jobId ? { ...p, status: 'failed' } : p))
+        );
+        setIsSynthesizing(false);
+        if (wsRef.current) {
+          wsRef.current.close();
+          wsRef.current = null;
+        }
+      } else {
+        showToast('Could not cancel research.');
+      }
+    } catch (err) {
+      console.error(err);
+      showToast('Failed to cancel research.');
+    }
+  };
+
+  const handleDownloadExport = async (jobId: string, format: 'pdf' | 'markdown' | 'html') => {
+    const token = localStorage.getItem('access_token');
+    if (jobId.startsWith('project-') || jobId.startsWith('quantum-') || jobId.startsWith('climate-') || jobId.startsWith('solid-') || jobId.startsWith('neural-')) {
+      if (format === 'pdf') {
+        window.print();
+      } else {
+        showToast(`Simulated download for mock project report as ${format.toUpperCase()}`);
+      }
+      return;
+    }
+    
+    const url = `/api/v1/research/${jobId}/export/${format}`;
+    const authHeader = token ? { 'Authorization': `Bearer ${token}` } : {};
+    
+    try {
+      const res = await fetch(url, { headers: authHeader });
+      if (!res.ok) throw new Error('Download failed');
+      
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      
+      const ext = format === 'markdown' ? 'md' : format;
+      link.download = `research_report_${jobId}.${ext}`;
+      link.click();
+      URL.revokeObjectURL(blobUrl);
+      showToast(`Downloaded ${format.toUpperCase()} report!`);
+    } catch (err) {
+      console.error(err);
+      showToast('Failed to export report from backend.');
+    }
+  };
+
   return (
     <div className="flex h-screen overflow-hidden bg-background text-on-background font-body-md text-body-md antialiased selection:bg-primary selection:text-on-primary">
       {/* Toast Notification */}
@@ -497,6 +694,7 @@ export default function App() {
           authUser={authUser}
           onProfileClick={handleProfileClick}
           onLogout={handleLogout}
+          onDownloadExport={handleDownloadExport}
         />
 
         {activeTab === 'new' && (
@@ -511,6 +709,7 @@ export default function App() {
             isSynthesizing={isSynthesizing}
             livePipelineSteps={livePipelineSteps}
             livePayments={livePayments}
+            onCancelResearch={handleCancelResearch}
           />
         )}
 
