@@ -66,7 +66,7 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
 
   return (
     <header className={`sticky top-0 flex justify-between items-center h-14 px-6 w-full z-10 shrink-0 select-none ${
-      activeTab === 'new' ? 'bg-transparent' : 'bg-[#090D16]/95 backdrop-blur-md border-b border-[#1B2536]'
+      activeTab === 'new' ? 'bg-transparent' : 'bg-[#000000]/95 backdrop-blur-md border-b border-[#1B2536]'
     }`}>
       {/* Mobile Menu Toggle & Title */}
       <div className="flex items-center gap-3 min-w-0">

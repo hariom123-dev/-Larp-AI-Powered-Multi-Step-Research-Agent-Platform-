@@ -35,7 +35,7 @@ export const BibliographyView: React.FC<BibliographyViewProps> = ({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-[#090D16] text-[#E5E7EB]">
+    <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-[#000000] text-[#E5E7EB]">
       <div className="max-w-[760px] mx-auto w-full space-y-8">
         {/* Page Header & Global Actions */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-[#1B2536] pb-6">

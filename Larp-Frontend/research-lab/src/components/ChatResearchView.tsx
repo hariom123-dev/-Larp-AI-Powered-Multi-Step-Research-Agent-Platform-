@@ -129,7 +129,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
   };
 
   return (
-    <div className="flex-1 flex overflow-hidden relative bg-[#090D16] h-full text-[#E5E7EB]">
+    <div className="flex-1 flex overflow-hidden relative bg-[#000000] h-full text-[#E5E7EB]">
       {/* Main Chat Scroll Column */}
       <main className="flex-1 flex flex-col h-full min-w-0 overflow-hidden relative">
         <div className="flex-1 overflow-y-auto pb-[130px]">
@@ -376,7 +376,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
         </div>
 
         {/* Floating Bottom Composer Bar */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 bg-gradient-to-t from-[#090D16] via-[#090D16]/95 to-transparent z-10">
+        <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 bg-gradient-to-t from-[#000000] via-[#000000]/95 to-transparent z-10">
           <form
             onSubmit={handleRefineSubmit}
             className="max-w-[760px] w-full mx-auto flex gap-2 items-center bg-[#0D1525] border border-[#1F2E49] rounded-xl p-1.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all shadow-xl"

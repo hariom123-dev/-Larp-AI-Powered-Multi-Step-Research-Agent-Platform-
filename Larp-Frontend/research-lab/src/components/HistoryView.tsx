@@ -26,7 +26,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   );
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-[#090D16] text-[#E5E7EB]">
+    <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-[#000000] text-[#E5E7EB]">
       <div className="max-w-[760px] mx-auto space-y-6">
         {/* Header Section */}
         <div className="flex items-center justify-between border-b border-[#1B2536] pb-4">

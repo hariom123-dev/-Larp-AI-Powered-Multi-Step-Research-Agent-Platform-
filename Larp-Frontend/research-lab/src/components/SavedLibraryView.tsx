@@ -34,7 +34,7 @@ export const SavedLibraryView: React.FC<SavedLibraryViewProps> = ({
   });
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-[#090D16] text-[#E5E7EB]">
+    <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-[#000000] text-[#E5E7EB]">
       <div className="max-w-[760px] mx-auto space-y-8">
         {/* Filters & View Mode Controls */}
         <div className="flex flex-wrap gap-4 items-center justify-between border-b border-[#1B2536] pb-4">

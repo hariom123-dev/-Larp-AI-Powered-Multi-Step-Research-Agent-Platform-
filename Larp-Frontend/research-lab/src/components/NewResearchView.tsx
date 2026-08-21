@@ -56,7 +56,7 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({ onSynthesize }
         e.preventDefault();
         setIsHoveringDropzone(true);
       }}
-      className="flex-1 flex flex-col items-center justify-center p-6 md:p-12 bg-[#090D16] text-[#E5E7EB] relative"
+      className="flex-1 flex flex-col items-center justify-center p-6 md:p-12 bg-[#000000] text-[#E5E7EB] relative"
     >
       {/* Full Screen File Drop Overlay */}
       {isHoveringDropzone && (
