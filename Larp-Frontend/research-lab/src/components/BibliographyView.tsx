@@ -80,7 +80,7 @@ export const BibliographyView: React.FC<BibliographyViewProps> = ({
                 className="bg-[#0D1525] border border-[#1B2536] rounded-xl p-4.5 hover:border-primary/50 transition-colors group flex flex-col relative shadow-sm"
               >
                 <div className="flex justify-between items-start mb-3.5 gap-3">
-                  <h3 className="text-[14px] font-bold text-white m-0 leading-snug line-clamp-2 pr-2 group-hover:text-primary transition-colors">
+                  <h3 className="text-[14px] font-bold text-white m-0 leading-snug line-clamp-2 pr-2 group-hover:text-white transition-colors">
                     {source.url ? (
                       <a
                         href={source.url}
@@ -94,7 +94,7 @@ export const BibliographyView: React.FC<BibliographyViewProps> = ({
                       source.title
                     )}
                   </h3>
-                  <div className="shrink-0 bg-primary/10 border border-primary/25 text-primary px-2 py-0.5 rounded-md text-[10px] font-bold font-mono flex items-center gap-1">
+                  <div className="shrink-0 bg-zinc-800 border border-primary/25 text-white px-2 py-0.5 rounded-md text-[10px] font-bold font-mono flex items-center gap-1">
                     <span className="material-symbols-outlined text-[12px]">verified</span>
                     {relPercent}% Rel
                   </div>

@@ -55,7 +55,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <h3 className="text-[22px] font-medium text-[#EEEEEE]">
               x402 Payment Wallet
             </h3>
-            <button className="bg-[#1D58D8] text-white px-5 py-1.5 rounded-full text-[13px] font-medium tracking-wide">
+            <button className="bg-[#EEEEEE] text-[#000000] px-5 py-1.5 rounded-full text-[13px] font-bold tracking-wide">
               {globalLog?.mode === 'real' ? 'Live' : 'Simulation'}
             </button>
           </div>

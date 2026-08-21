@@ -89,7 +89,7 @@ export const SavedLibraryView: React.FC<SavedLibraryViewProps> = ({
               onClick={() => setViewMode('grid')}
               className={`p-1.5 rounded-lg transition-colors outline-none cursor-pointer ${
                 viewMode === 'grid'
-                  ? 'bg-[#172237] text-primary'
+                  ? 'bg-[#172237] text-white'
                   : 'text-zinc-500 hover:text-white'
               }`}
             >
@@ -99,7 +99,7 @@ export const SavedLibraryView: React.FC<SavedLibraryViewProps> = ({
               onClick={() => setViewMode('list')}
               className={`p-1.5 rounded-lg transition-colors outline-none cursor-pointer ${
                 viewMode === 'list'
-                  ? 'bg-[#172237] text-primary'
+                  ? 'bg-[#172237] text-white'
                   : 'text-zinc-500 hover:text-white'
               }`}
             >
@@ -130,7 +130,7 @@ export const SavedLibraryView: React.FC<SavedLibraryViewProps> = ({
                   </span>
                 </div>
                 <div className="flex justify-between items-start z-10 min-w-0">
-                  <h4 className="font-bold text-[14px] text-white group-hover:text-primary transition-colors truncate pr-3">
+                  <h4 className="font-bold text-[14px] text-white group-hover:text-white transition-colors truncate pr-3">
                     {col.title}
                   </h4>
                   <button className="text-zinc-500 hover:text-white outline-none shrink-0" onClick={(e) => e.stopPropagation()}>
@@ -162,7 +162,7 @@ export const SavedLibraryView: React.FC<SavedLibraryViewProps> = ({
               <span className="material-symbols-outlined text-[15px]">draft</span>
               Recent Documents & Drafts
             </h3>
-            <span className="text-[11px] text-primary hover:underline cursor-pointer font-semibold">
+            <span className="text-[11px] text-white hover:underline cursor-pointer font-semibold">
               View All ({filteredProjects.length})
             </span>
           </div>
@@ -180,7 +180,7 @@ export const SavedLibraryView: React.FC<SavedLibraryViewProps> = ({
                   onClick={() => onSelectProject(p)}
                   className="flex items-center p-3.5 hover:bg-[#131E31]/40 transition-colors cursor-pointer group"
                 >
-                  <div className="mr-3.5 text-zinc-500 group-hover:text-primary transition-colors shrink-0">
+                  <div className="mr-3.5 text-zinc-500 group-hover:text-white transition-colors shrink-0">
                     <span className="material-symbols-outlined text-[20px]" style={!isPdf && !isChat ? { fontVariationSettings: "'FILL' 1" } : {}}>
                       {iconName}
                     </span>
@@ -199,7 +199,7 @@ export const SavedLibraryView: React.FC<SavedLibraryViewProps> = ({
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${
                         p.status === 'draft' || isChat
-                          ? 'bg-primary/10 text-primary border-primary/25'
+                          ? 'bg-zinc-800 text-white border-primary/25'
                           : 'bg-[#172237] text-zinc-300 border-[#1B2536]'
                       }`}
                     >

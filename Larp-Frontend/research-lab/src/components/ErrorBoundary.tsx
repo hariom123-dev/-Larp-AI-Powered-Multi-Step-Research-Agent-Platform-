@@ -36,7 +36,7 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-screen bg-[#F7F9FB] flex items-center justify-center p-6 text-[#191C1E] font-sans">
           <div className="max-w-md w-full bg-white border border-[#C6C6CD] rounded-lg shadow-lg p-6 flex flex-col items-center text-center space-y-4">
-            <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-full bg-zinc-300 text-zinc-300 flex items-center justify-center shrink-0">
               <span className="material-symbols-outlined text-[28px]">warning</span>
             </div>
             
@@ -51,7 +51,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
             {this.state.error?.message && (
               <div className="w-full bg-[#F2F4F6] border border-[#E0E3E5] rounded p-3 text-left overflow-x-auto max-h-32">
-                <code className="text-[12px] text-red-600 font-mono leading-relaxed block">
+                <code className="text-[12px] text-zinc-300 font-mono leading-relaxed block">
                   {this.state.error.message}
                 </code>
               </div>

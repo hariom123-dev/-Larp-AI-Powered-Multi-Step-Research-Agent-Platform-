@@ -80,10 +80,10 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
 
         <div className="flex items-center gap-2 truncate">
           {activeTab === 'library' && (
-            <span className="material-symbols-outlined text-primary text-[18px]">book</span>
+            <span className="material-symbols-outlined text-white text-[18px]">book</span>
           )}
           {activeTab === 'bibliography' && (
-            <span className="material-symbols-outlined text-primary text-[18px]">description</span>
+            <span className="material-symbols-outlined text-white text-[18px]">description</span>
           )}
           <h2 className={`font-semibold text-white tracking-tight truncate ${activeTab === 'new' ? 'text-[17px] font-medium' : 'text-[14px]'}`}>
             {title}
@@ -234,7 +234,7 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
                   <div className="h-px bg-[#1B2536] mx-3 my-1" />
                   <button
                     onClick={() => { setShowProfileMenu(false); onLogout?.(); }}
-                    className="w-full flex items-center gap-2.5 px-4 py-2 text-[12px] text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer outline-none text-left"
+                    className="w-full flex items-center gap-2.5 px-4 py-2 text-[12px] text-zinc-300 hover:bg-zinc-300/10 transition-colors cursor-pointer outline-none text-left"
                   >
                     <span className="material-symbols-outlined text-[16px]">logout</span>
                     Sign Out

@@ -36,7 +36,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               Review and resume past academic research protocols and synthesis threads.
             </p>
           </div>
-          <span className="text-[10px] font-bold bg-[#131E31] px-2.5 py-1 rounded-full text-primary border border-primary/20">
+          <span className="text-[10px] font-bold bg-[#131E31] px-2.5 py-1 rounded-full text-white border border-zinc-700">
             {filtered.length} Threads
           </span>
         </div>
@@ -59,7 +59,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               >
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/25">
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-white bg-zinc-800 px-2 py-0.5 rounded border border-primary/25">
                       {p.category}
                     </span>
                     <span className="text-[11px] text-zinc-500 font-mono">• {p.dateLabel}</span>
@@ -67,7 +67,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                       ({p.mode === 'deep' ? 'Deep Dive' : 'Quick Scan'})
                     </span>
                   </div>
-                  <h3 className="font-bold text-[15px] text-white group-hover:text-primary transition-colors truncate">
+                  <h3 className="font-bold text-[15px] text-white group-hover:text-white transition-colors truncate">
                     {p.title}
                   </h3>
                   <p className="text-[13px] text-zinc-400 line-clamp-1 italic leading-relaxed">
@@ -84,7 +84,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                       onToggleStar(p.id);
                     }}
                     className={`p-1.5 rounded-lg hover:bg-zinc-800 transition-colors outline-none cursor-pointer ${
-                      p.isStarred ? 'text-amber-500' : 'text-zinc-500 hover:text-white'
+                      p.isStarred ? 'text-zinc-300' : 'text-zinc-500 hover:text-white'
                     }`}
                     title={p.isStarred ? 'Unstar' : 'Star'}
                   >
@@ -99,7 +99,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                       e.stopPropagation();
                       onDeleteProject(p.id);
                     }}
-                    className="p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-zinc-800 transition-colors outline-none cursor-pointer"
+                    className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 transition-colors outline-none cursor-pointer"
                     title="Delete Thread"
                   >
                     <span className="material-symbols-outlined text-[18px]">delete</span>
@@ -111,7 +111,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                       e.stopPropagation();
                       onSelectProject(p);
                     }}
-                    className="px-3 py-1.5 bg-primary text-white font-bold text-[11px] uppercase tracking-wider rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-1 outline-none cursor-pointer"
+                    className="px-3 py-1.5 bg-primary text-white font-bold text-[11px] uppercase tracking-wider rounded-lg hover:bg-[#CCCCCC] transition-colors flex items-center gap-1 outline-none cursor-pointer"
                   >
                     Resume
                     <span className="material-symbols-outlined text-[14px]">arrow_forward</span>

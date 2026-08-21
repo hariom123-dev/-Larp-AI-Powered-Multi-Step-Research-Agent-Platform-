@@ -38,7 +38,7 @@ export const SourcesPanel: React.FC<SourcesPanelProps> = ({
       <div className="p-4 border-b border-[#1B2536] flex items-center justify-between bg-black/10 shrink-0">
         <div className="flex items-center gap-2">
           <h3 className="font-bold text-[14px] text-white">Sources</h3>
-          <span className="text-[10px] font-bold bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full text-primary">
+          <span className="text-[10px] font-bold bg-zinc-800 border border-zinc-700 px-2 py-0.5 rounded-full text-white">
             {sources.length}
           </span>
         </div>
@@ -75,7 +75,7 @@ export const SourcesPanel: React.FC<SourcesPanelProps> = ({
             {filterTag && (
               <button
                 onClick={() => setFilterTag(null)}
-                className="mt-2 text-[11px] text-primary hover:underline outline-none"
+                className="mt-2 text-[11px] text-white hover:underline outline-none"
               >
                 Clear filter
               </button>
@@ -102,13 +102,13 @@ export const SourcesPanel: React.FC<SourcesPanelProps> = ({
                 <span className="inline-flex items-center justify-center bg-primary text-white rounded px-1.5 py-0.5 text-[10px] font-bold font-mono">
                   [{source.index}]
                 </span>
-                <span className="font-mono text-[9px] font-semibold text-zinc-500 group-hover:text-primary transition-colors">
+                <span className="font-mono text-[9px] font-semibold text-zinc-500 group-hover:text-white transition-colors">
                   Relevance: {(typeof source.relevance === 'number' && !isNaN(source.relevance) ? source.relevance : 0).toFixed(2)}
                 </span>
               </div>
 
               {/* Title */}
-              <h4 className="font-semibold text-[13px] text-white leading-snug group-hover:text-primary transition-colors line-clamp-2">
+              <h4 className="font-semibold text-[13px] text-white leading-snug group-hover:text-white transition-colors line-clamp-2">
                 {source.title}
               </h4>
 
@@ -146,7 +146,7 @@ export const SourcesPanel: React.FC<SourcesPanelProps> = ({
                     target="_blank"
                     rel="noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="ml-auto text-primary hover:underline text-[10px] font-medium flex items-center gap-0.5"
+                    className="ml-auto text-white hover:underline text-[10px] font-medium flex items-center gap-0.5"
                   >
                     View
                     <span className="material-symbols-outlined text-[10px]">open_in_new</span>

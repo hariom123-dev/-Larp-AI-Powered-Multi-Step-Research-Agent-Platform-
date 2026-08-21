@@ -77,7 +77,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
             className={`inline-flex items-center justify-center rounded px-1.5 py-0.5 mx-1 font-mono text-[11px] font-bold border transition-colors cursor-pointer outline-none ${
               isHighlighted
                 ? 'bg-primary text-white border-primary'
-                : 'bg-[#131E35] text-primary border-primary/20 hover:bg-[#1A263E]'
+                : 'bg-[#131E35] text-white border-zinc-700 hover:bg-[#1A263E]'
             }`}
             title={`Citation [${citeIndex}] - Click to view source card`}
           >
@@ -85,7 +85,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
           </span>
         );
       }
-      return <a href={href} className="text-primary hover:underline" target="_blank" rel="noopener noreferrer" {...props}>{children}</a>;
+      return <a href={href} className="text-white hover:underline" target="_blank" rel="noopener noreferrer" {...props}>{children}</a>;
     },
     h1: ({ children }: any) => <h1 className="text-[24px] font-bold text-white mt-6 mb-3 leading-tight font-sans">{children}</h1>,
     h2: ({ children }: any) => <h2 className="text-[20px] font-bold text-white mt-5 mb-2.5 leading-tight font-sans">{children}</h2>,
@@ -116,7 +116,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
             className={`inline-flex items-center justify-center rounded px-1.5 py-0.5 mx-1 font-mono text-[11px] font-bold border transition-colors cursor-pointer outline-none ${
               isHighlighted
                 ? 'bg-primary text-white border-primary'
-                : 'bg-[#131E35] text-primary border-primary/20 hover:bg-[#1A263E]'
+                : 'bg-[#131E35] text-white border-zinc-700 hover:bg-[#1A263E]'
             }`}
             title={`Citation [${citeIndex}] - Click to view source card`}
           >
@@ -146,7 +146,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
                 >
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[18px] text-primary">account_tree</span>
+                      <span className="material-symbols-outlined text-[18px] text-white">account_tree</span>
                       <span className="font-bold text-[13px] text-white tracking-tight">Agent Pipeline</span>
                     </div>
                     {/* Step progress dots */}
@@ -155,9 +155,9 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
                         <span
                           key={step.id}
                           className={`w-1.5 h-1.5 rounded-full transition-all ${
-                            step.status === 'done'    ? 'bg-emerald-500 shadow-xs' :
-                            step.status === 'running' ? 'bg-blue-500 animate-pulse shadow-md' :
-                            step.status === 'error'   ? 'bg-red-500' :
+                            step.status === 'done'    ? 'bg-zinc-300 shadow-xs' :
+                            step.status === 'running' ? 'bg-[#AAAAAA] animate-pulse shadow-md' :
+                            step.status === 'error'   ? 'bg-zinc-300' :
                                                         'bg-zinc-700'
                           }`}
                           title={step.name}
@@ -165,12 +165,12 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
                       ))}
                     </div>
                     {isSynthesizing && (
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-md">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-white bg-zinc-800 border border-zinc-700 px-2 py-0.5 rounded-md">
                         Running
                       </span>
                     )}
                     {!isSynthesizing && displaySteps.length > 0 && (
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-zinc-300 bg-zinc-300/10 border border-zinc-300/20 px-2 py-0.5 rounded-md">
                         Complete
                       </span>
                     )}
@@ -201,9 +201,9 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
                       >
                         {/* Step number */}
                         <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold border shrink-0 transition-colors ${
-                          step.status === 'done'    ? 'bg-emerald-500 border-emerald-500 text-white' :
+                          step.status === 'done'    ? 'bg-zinc-300 border-zinc-300 text-white' :
                           step.status === 'running' ? 'bg-primary border-primary text-white animate-pulse' :
-                          step.status === 'error'   ? 'bg-red-500 border-red-500 text-white' :
+                          step.status === 'error'   ? 'bg-zinc-300 border-zinc-300 text-white' :
                                                       'bg-transparent border-zinc-700 text-zinc-500'
                         }`}>
                           {step.status === 'done'    ? <span className="material-symbols-outlined text-[12px]">check</span> :
@@ -216,9 +216,9 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className={`font-semibold text-[13px] ${
-                              step.status === 'running' ? 'text-primary' :
+                              step.status === 'running' ? 'text-white' :
                               step.status === 'done'    ? 'text-white' :
-                              step.status === 'error'   ? 'text-red-500' :
+                              step.status === 'error'   ? 'text-zinc-300' :
                                                           'text-zinc-500'
                             }`}>{step.name}</span>
                             <span className="text-[9px] text-zinc-500 bg-zinc-900 border border-zinc-800 px-1.5 py-0.5 rounded font-mono">
@@ -227,7 +227,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
                           </div>
                           <p className="text-[11px] text-zinc-400 mt-0.5 truncate">{step.description}</p>
                           {step.error && (
-                            <p className="text-[10px] text-red-400 mt-0.5">{step.error}</p>
+                            <p className="text-[10px] text-zinc-300 mt-0.5">{step.error}</p>
                           )}
                         </div>
 
@@ -254,7 +254,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
                           {displayPayments.map((p, i) => (
                             <div key={i} className="flex items-center justify-between text-[10px] font-mono">
                               <span className="text-zinc-500 truncate max-w-[200px]">{p.txHash}</span>
-                              <span className="text-emerald-500 font-semibold">{p.amount} USDC ✓</span>
+                              <span className="text-zinc-300 font-semibold">{p.amount} USDC ✓</span>
                             </div>
                           ))}
                         </div>
@@ -281,7 +281,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
               return (
                 <div key={msg.id} className="flex gap-4 items-start pl-1">
                   {/* Modern AI Icon */}
-                  <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 mt-1">
+                  <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center text-white shrink-0 mt-1">
                     <span className="material-symbols-outlined text-[18px]">psychology</span>
                   </div>
 
@@ -350,7 +350,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
             {isSynthesizing && (
               <div className="flex gap-4 items-center justify-between pl-1 py-2 bg-[#0D1525]/40 border border-[#1B2536] p-4 rounded-xl">
                 <div className="flex gap-4 items-start flex-1 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 animate-pulse mt-0.5">
+                  <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center text-white shrink-0 animate-pulse mt-0.5">
                     <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
                   </div>
                   <div className="min-w-0 flex-1">
@@ -364,7 +364,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onCancelResearch(project.id)}
-                    className="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 hover:border-red-500/40 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer outline-none shrink-0"
+                    className="px-3 py-1.5 bg-zinc-300/10 hover:bg-zinc-300/20 text-zinc-300 border border-zinc-300/20 hover:border-zinc-300/40 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer outline-none shrink-0"
                   >
                     Cancel
                   </button>
@@ -394,7 +394,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
               disabled={!refineText.trim() || isSynthesizing}
               className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer outline-none shrink-0 ${
                 refineText.trim() && !isSynthesizing
-                  ? 'bg-primary text-white hover:bg-blue-600'
+                  ? 'bg-primary text-white hover:bg-[#CCCCCC]'
                   : 'bg-zinc-800 text-zinc-600 cursor-not-allowed'
               }`}
             >
@@ -407,7 +407,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
         <button
           type="button"
           onClick={() => setIsSourcesMobileOpen(true)}
-          className="md:hidden fixed bottom-24 right-4 z-30 bg-primary text-white px-4 py-2 rounded-full shadow-lg border border-primary/20 font-bold text-[12px] flex items-center gap-2 hover:bg-blue-600 transition-transform active:scale-95 cursor-pointer outline-none"
+          className="md:hidden fixed bottom-24 right-4 z-30 bg-primary text-white px-4 py-2 rounded-full shadow-lg border border-zinc-700 font-bold text-[12px] flex items-center gap-2 hover:bg-[#CCCCCC] transition-transform active:scale-95 cursor-pointer outline-none"
           title="View Sources"
         >
           <span className="material-symbols-outlined text-[16px]">auto_stories</span>

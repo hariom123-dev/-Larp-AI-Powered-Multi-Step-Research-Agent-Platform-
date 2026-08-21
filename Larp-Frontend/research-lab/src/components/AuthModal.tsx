@@ -243,7 +243,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Header */}
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
-            <span className="material-symbols-outlined text-primary text-[24px]">science</span>
+            <span className="material-symbols-outlined text-white text-[24px]">science</span>
             <span className="text-[18px] font-bold text-white tracking-tight">Research Lab</span>
           </div>
           <p className="text-[12px] text-zinc-400">
@@ -303,7 +303,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Email/Password Form */}
         <div>
           {error && (
-            <div className="mb-4 px-3 py-2 bg-red-900/20 border border-red-500/20 rounded-lg text-[12px] text-red-400 flex items-center gap-2">
+            <div className="mb-4 px-3 py-2 bg-zinc-300/20 border border-zinc-300/20 rounded-lg text-[12px] text-zinc-300 flex items-center gap-2">
               <span className="material-symbols-outlined text-[16px]">error</span>
               {error}
             </div>
@@ -347,7 +347,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setView('forgot')}
-                  className="text-[12px] text-primary hover:underline cursor-pointer outline-none font-semibold"
+                  className="text-[12px] text-white hover:underline cursor-pointer outline-none font-semibold"
                 >
                   Forgot password?
                 </button>
@@ -356,7 +356,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2 bg-primary text-white rounded-lg text-[13px] font-semibold hover:bg-blue-600 transition-all disabled:opacity-50 cursor-pointer mt-1"
+                className="w-full py-2 bg-primary text-white rounded-lg text-[13px] font-semibold hover:bg-[#CCCCCC] transition-all disabled:opacity-50 cursor-pointer mt-1"
               >
                 {isLoading ? (
                   <span className="flex items-center justify-center gap-2">
@@ -368,7 +368,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               <p className="text-center text-[12px] text-zinc-400 mt-4">
                 Don't have an account?{' '}
-                <button type="button" onClick={() => setView('signup')} className="text-primary font-bold hover:underline cursor-pointer outline-none">
+                <button type="button" onClick={() => setView('signup')} className="text-white font-bold hover:underline cursor-pointer outline-none">
                   Sign Up
                 </button>
               </p>
@@ -424,7 +424,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2 bg-primary text-white rounded-lg text-[13px] font-semibold hover:bg-blue-600 transition-all disabled:opacity-50 cursor-pointer mt-2"
+                className="w-full py-2 bg-primary text-white rounded-lg text-[13px] font-semibold hover:bg-[#CCCCCC] transition-all disabled:opacity-50 cursor-pointer mt-2"
               >
                 {isLoading ? (
                   <span className="flex items-center justify-center gap-2">
@@ -436,7 +436,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               <p className="text-center text-[12px] text-zinc-400 mt-4">
                 Already have an account?{' '}
-                <button type="button" onClick={() => setView('signin')} className="text-primary font-bold hover:underline cursor-pointer outline-none">
+                <button type="button" onClick={() => setView('signin')} className="text-white font-bold hover:underline cursor-pointer outline-none">
                   Sign In
                 </button>
               </p>
@@ -460,13 +460,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2 bg-primary text-white rounded-lg text-[13px] font-semibold hover:bg-blue-600 transition-all disabled:opacity-50 cursor-pointer mt-2"
+                className="w-full py-2 bg-primary text-white rounded-lg text-[13px] font-semibold hover:bg-[#CCCCCC] transition-all disabled:opacity-50 cursor-pointer mt-2"
               >
                 Send Reset Link
               </button>
 
               <p className="text-center text-[12px] text-zinc-400 mt-4">
-                <button type="button" onClick={() => setView('signin')} className="text-primary font-bold hover:underline cursor-pointer outline-none">
+                <button type="button" onClick={() => setView('signin')} className="text-white font-bold hover:underline cursor-pointer outline-none">
                   ← Back to Sign In
                 </button>
               </p>
@@ -487,7 +487,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {isLoading && (
           <div className="absolute inset-0 bg-[#0D1626]/85 backdrop-blur-[1px] flex items-center justify-center rounded-xl">
             <div className="flex flex-col items-center gap-2">
-              <span className="material-symbols-outlined animate-spin text-primary text-[28px]">progress_activity</span>
+              <span className="material-symbols-outlined animate-spin text-white text-[28px]">progress_activity</span>
               <span className="text-[12px] text-zinc-300 font-medium">Authenticating...</span>
             </div>
           </div>

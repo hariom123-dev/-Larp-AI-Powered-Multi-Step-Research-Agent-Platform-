@@ -87,7 +87,7 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({
           }}
           className="fixed inset-0 bg-[#000000]/90 border-4 border-dashed border-primary backdrop-blur-xs z-50 flex flex-col items-center justify-center text-center p-6"
         >
-          <span className="material-symbols-outlined text-[48px] text-primary mb-3 animate-bounce">
+          <span className="material-symbols-outlined text-[48px] text-white mb-3 animate-bounce">
             cloud_upload
           </span>
           <h3 className="font-bold text-[20px] text-white mb-1">Drop Materials Here</h3>
@@ -123,15 +123,15 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({
 
           {/* Locked Deep Search Inline Notification Panel */}
           {!isLoggedIn && mode === 'deep' && (
-            <div className="flex items-center gap-2.5 mx-2 mb-3 p-3 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl text-[11.5px] leading-relaxed animate-fade-in">
-              <span className="material-symbols-outlined text-[15px] text-amber-500 shrink-0">lock</span>
+            <div className="flex items-center gap-2.5 mx-2 mb-3 p-3 bg-zinc-300/10 border border-zinc-300/20 text-zinc-300 rounded-xl text-[11.5px] leading-relaxed animate-fade-in">
+              <span className="material-symbols-outlined text-[15px] text-zinc-300 shrink-0">lock</span>
               <div className="flex-1 min-w-0">
                 <span className="font-semibold text-white">Deep Dive Protocol Locked.</span> Sign in or create a free account to execute long-running agents.
               </div>
               <button
                 type="button"
                 onClick={onAuthRequired}
-                className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-black font-bold text-[10px] uppercase tracking-wider rounded-md transition-colors cursor-pointer outline-none shrink-0"
+                className="px-2.5 py-1 bg-zinc-300 hover:bg-zinc-300 text-black font-bold text-[10px] uppercase tracking-wider rounded-md transition-colors cursor-pointer outline-none shrink-0"
               >
                 Sign In
               </button>
@@ -146,12 +146,12 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({
                   key={file.id}
                   className="flex items-center gap-1.5 bg-[#172237] text-white border border-[#253550] px-2 py-0.5 rounded-md text-[10px]"
                 >
-                  <span className="material-symbols-outlined text-[12px] text-primary">description</span>
+                  <span className="material-symbols-outlined text-[12px] text-white">description</span>
                   <span className="truncate max-w-[120px]">{file.name}</span>
                   <button
                     type="button"
                     onClick={() => removeFile(file.id)}
-                    className="hover:text-red-400 ml-1 font-bold outline-none cursor-pointer"
+                    className="hover:text-zinc-300 ml-1 font-bold outline-none cursor-pointer"
                   >
                     ×
                   </button>
@@ -191,7 +191,7 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({
                   <span>Deep Dive</span>
                   {!isLoggedIn && (
                     <span
-                      className="material-symbols-outlined text-[11px] text-amber-500 shrink-0 select-none ml-0.5"
+                      className="material-symbols-outlined text-[11px] text-zinc-300 shrink-0 select-none ml-0.5"
                       title="Requires Account Authentication"
                     >
                       lock
@@ -225,7 +225,7 @@ export const NewResearchView: React.FC<NewResearchViewProps> = ({
               disabled={!query.trim()}
               className={`w-9.5 h-9.5 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-md shrink-0 outline-none ${
                 query.trim()
-                  ? 'bg-primary text-white hover:bg-blue-600 scale-100'
+                  ? 'bg-primary text-white hover:bg-[#CCCCCC] scale-100'
                   : 'bg-zinc-800 text-zinc-600 cursor-not-allowed'
               }`}
             >

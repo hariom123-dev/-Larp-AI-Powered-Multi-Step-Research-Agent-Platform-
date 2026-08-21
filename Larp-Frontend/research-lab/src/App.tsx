@@ -659,7 +659,7 @@ export default function App() {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-4 right-4 z-50 bg-[#0F172A] text-white text-[13px] font-medium px-4 py-2.5 rounded-md shadow-xl border border-slate-700 flex items-center gap-2 animate-fade-in-down">
-          <span className="material-symbols-outlined text-[18px] text-emerald-400">check_circle</span>
+          <span className="material-symbols-outlined text-[18px] text-zinc-300">check_circle</span>
           {toastMessage}
         </div>
       )}
