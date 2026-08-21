@@ -1,5 +1,5 @@
 // src/components/Sidebar.tsx
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ActiveTab, ResearchProject } from '../types';
 
 interface SidebarProps {
@@ -11,6 +11,9 @@ interface SidebarProps {
   onNewResearchClick: () => void;
   projects?: ResearchProject[];
   onSelectProject?: (project: ResearchProject) => void;
+  authUser?: { email: string; name: string } | null;
+  onProfileClick?: () => void;
+  onLogout?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -21,8 +24,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onUpgradeClick,
   onNewResearchClick,
   projects = [],
-  onSelectProject
+  onSelectProject,
+  authUser,
+  onProfileClick,
+  onLogout
 }) => {
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+        setShowProfileMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   const handleTabClick = (tab: ActiveTab) => {
     if (tab === 'new') {
       onNewResearchClick();
@@ -39,19 +58,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setIsOpenMobile(false);
   };
 
-  // Keep navigation items clean and unified
-  const topNavItems: { id: ActiveTab; label: string; icon: string }[] = [
-    { id: 'new', label: 'New Chat', icon: 'add' },
-  ];
-
   const bottomNavItems: { id: ActiveTab; label: string; icon: string; fillIcon?: boolean }[] = [
     { id: 'library', label: 'Library', icon: 'book', fillIcon: activeTab === 'library' || activeTab === 'bibliography' },
     { id: 'history', label: 'History', icon: 'history' },
-    { id: 'settings', label: 'Settings', icon: 'settings' }
+    { id: 'settings', label: 'Settings & Config', icon: 'settings' }
   ];
 
   // Select the last 6 recent research sessions to show in sidebar
   const recentProjects = projects.slice(0, 6);
+  const userInitial = authUser?.name ? authUser.name.charAt(0).toUpperCase() : null;
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#070B13] text-[#E5E7EB] font-sans">
@@ -66,7 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* Primary Actions (New Chat / New Research) */}
+      {/* Primary Actions (New Research) */}
       <div className="px-3 mb-4">
         <button
           onClick={() => handleTabClick('new')}
@@ -109,8 +124,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Pinned Bottom Controls & Account Options */}
-      <div className="p-2 border-t border-zinc-900 bg-black/10">
-        <nav className="space-y-0.5 mb-2">
+      <div className="p-2 border-t border-zinc-900 bg-black/10 space-y-2">
+        {/* Navigation items */}
+        <nav className="space-y-0.5">
           {bottomNavItems.map((item) => {
             const isActive =
               item.id === 'library'
@@ -138,16 +154,90 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </button>
             );
           })}
+
+          {/* Prominent Wallet Navigation Option */}
+          <button
+            onClick={() => handleTabClick('settings')}
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-[13px] transition-all duration-150 outline-none cursor-pointer ${
+              activeTab === 'settings'
+                ? 'bg-[#18233C]/80 text-white font-medium'
+                : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/40'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[18px] shrink-0 text-zinc-500 fill-1 text-primary">
+              account_balance_wallet
+            </span>
+            <span className="truncate">Wallet & Payments</span>
+          </button>
         </nav>
 
         {/* Upgrade Plan Button */}
         <button
           onClick={onUpgradeClick}
-          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[12px] font-medium text-zinc-300 transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[12px] font-medium text-zinc-300 transition-colors cursor-pointer outline-none"
         >
           <span className="material-symbols-outlined text-[16px] text-amber-500">workspace_premium</span>
           Upgrade to Pro
         </button>
+
+        {/* Dynamic Sign-In / Profile Control Area */}
+        <div className="relative border-t border-zinc-900 pt-2" ref={profileMenuRef}>
+          {authUser ? (
+            <div>
+              <button
+                onClick={() => setShowProfileMenu(!showProfileMenu)}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left hover:bg-zinc-900/40 transition-colors outline-none cursor-pointer"
+              >
+                <div className="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-[12px] font-bold shrink-0 shadow-sm">
+                  {userInitial}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[12px] font-semibold text-white truncate leading-tight">{authUser.name}</p>
+                  <p className="text-[10px] text-zinc-500 truncate mt-0.5">{authUser.email}</p>
+                </div>
+                <span className="material-symbols-outlined text-[16px] text-zinc-500 shrink-0">unfold_more</span>
+              </button>
+
+              {/* Profile Dropdown Menu */}
+              {showProfileMenu && (
+                <div className="absolute left-0 bottom-full mb-2 w-full bg-[#0D1626] border border-[#1B2536] rounded-xl shadow-2xl overflow-hidden z-30">
+                  <div className="py-1">
+                    <button
+                      onClick={() => { setShowProfileMenu(false); onProfileClick?.(); }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-[12px] text-zinc-300 hover:text-white hover:bg-[#172237] transition-colors cursor-pointer outline-none text-left"
+                    >
+                      <span className="material-symbols-outlined text-[16px] text-zinc-400">settings</span>
+                      Account Settings
+                    </button>
+                    <button
+                      onClick={() => { setShowProfileMenu(false); handleTabClick('settings'); }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-[12px] text-zinc-300 hover:text-white hover:bg-[#172237] transition-colors cursor-pointer outline-none text-left"
+                    >
+                      <span className="material-symbols-outlined text-[16px] text-zinc-400">account_balance_wallet</span>
+                      Wallet Status
+                    </button>
+                    <div className="h-px bg-[#1B2536] mx-3 my-1" />
+                    <button
+                      onClick={() => { setShowProfileMenu(false); onLogout?.(); }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-[12px] text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer outline-none text-left"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">logout</span>
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button
+              onClick={onProfileClick}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left hover:bg-zinc-900/40 text-zinc-400 hover:text-white transition-colors outline-none cursor-pointer font-medium text-[13px]"
+            >
+              <span className="material-symbols-outlined text-[20px] text-zinc-500 shrink-0">account_circle</span>
+              <span>Sign In / Register</span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

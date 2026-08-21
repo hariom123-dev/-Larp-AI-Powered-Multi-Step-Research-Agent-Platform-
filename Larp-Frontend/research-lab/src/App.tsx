@@ -477,6 +477,9 @@ export default function App() {
         onNewResearchClick={handleNewResearchClick}
         projects={projects}
         onSelectProject={handleSelectProject}
+        authUser={authUser}
+        onProfileClick={onProfileClick}
+        onLogout={handleLogout}
       />
 
       {/* Main Screen Container */}

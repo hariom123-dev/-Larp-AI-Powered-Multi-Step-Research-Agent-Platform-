@@ -90,24 +90,30 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
       {/* Global Actions Contextual to Current Tab */}
       <div className="flex items-center gap-4 shrink-0">
         {(activeTab === 'chat' || activeTab === 'bibliography') && (
-          <nav className="hidden sm:flex items-center gap-5">
+          <nav className="hidden sm:flex items-center gap-2">
             <button
               onClick={onExportPdf}
-              className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 hover:text-white transition-colors cursor-pointer outline-none"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0D1525] border border-[#1B2536] text-zinc-300 hover:text-white rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors outline-none cursor-pointer"
+              title="Export Research PDF"
             >
-              Export PDF
+              <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+              <span>Export PDF</span>
             </button>
             <button
               onClick={onShare}
-              className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 hover:text-white transition-colors cursor-pointer outline-none"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0D1525] border border-[#1B2536] text-zinc-300 hover:text-white rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors outline-none cursor-pointer"
+              title="Copy Share Link"
             >
-              Share
+              <span className="material-symbols-outlined text-[16px]">share</span>
+              <span>Share</span>
             </button>
             <button
               onClick={onArchive}
-              className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 hover:text-white transition-colors cursor-pointer outline-none"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0D1525] border border-[#1B2536] text-zinc-300 hover:text-white rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors outline-none cursor-pointer"
+              title="Archive Session"
             >
-              Archive
+              <span className="material-symbols-outlined text-[16px]">archive</span>
+              <span>Archive</span>
             </button>
           </nav>
         )}
