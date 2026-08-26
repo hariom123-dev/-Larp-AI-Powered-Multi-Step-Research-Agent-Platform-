@@ -202,6 +202,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = Field(default="", description="Gemini API key")
     openai_api_key: str = Field(default="", description="OpenAI API key")
     anthropic_api_key: str = Field(default="", description="Anthropic API key")
+    e2b_api_key: str = Field(default="", description="E2B API key")
 
     # ── Compression ────────────────────────────────────────────────────
     gzip_minimum_size: int = Field(

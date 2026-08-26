@@ -289,7 +289,21 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
                     {/* Header bar */}
                     <div className="flex items-center justify-between">
                       <span className="text-[9px] font-bold text-zinc-400 tracking-wider uppercase">Assistant</span>
-                      <span className="text-[10px] text-zinc-500 font-mono">{msg.timestamp}</span>
+                      <div className="flex items-center gap-3">
+                        {project.isNotarized && project.blockchainTxId && (
+                          <a
+                            href={`https://testnet.algoexplorer.io/tx/${project.blockchainTxId}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 bg-green-900/30 text-green-400 border border-green-800/50 px-2 py-0.5 rounded-md text-[10px] font-bold hover:bg-green-900/50 transition-colors"
+                            title={`Verified on Algorand: ${project.blockchainTxId}`}
+                          >
+                            <span className="material-symbols-outlined text-[13px]">verified</span>
+                            Blockchain Verified
+                          </a>
+                        )}
+                        <span className="text-[10px] text-zinc-500 font-mono">{msg.timestamp}</span>
+                      </div>
                     </div>
 
                     {/* Synthesis Title */}
@@ -341,6 +355,17 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
                         <pre className="whitespace-pre">{msg.codeSnippet}</pre>
                       </div>
                     )}
+
+                    {/* Chart Renderings */}
+                    {msg.charts && msg.charts.length > 0 && (
+                      <div className="my-4 space-y-4">
+                        {msg.charts.map((chartSrc, cIdx) => (
+                          <div key={cIdx} className="bg-white p-2 rounded-xl border border-zinc-700 max-w-full overflow-hidden shadow-lg">
+                            <img src={chartSrc} alt={`Data Analyst Chart ${cIdx + 1}`} className="w-full h-auto object-contain rounded-lg" />
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               );
@@ -356,7 +381,7 @@ export const ChatResearchView: React.FC<ChatResearchViewProps> = ({
                   <div className="min-w-0 flex-1">
                     <span className="text-[9px] font-bold text-zinc-500 tracking-wider uppercase block mb-1">Synthesizing</span>
                     <div className="text-[13px] text-zinc-300 font-medium animate-pulse leading-relaxed">
-                      Running 5-step research pipeline — querying nodes, validating, and writing synthesis...
+                      Running 10-stage research graph pipeline — routing DAG nodes, vector caching, and executing sandboxed analyst code...
                     </div>
                   </div>
                 </div>

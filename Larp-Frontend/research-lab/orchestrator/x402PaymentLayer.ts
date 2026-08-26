@@ -76,9 +76,7 @@ export class X402PaymentLayer {
       this.walletAddress = generateAlgorandAddress(seed);
       console.log(`[x402] ⚠  Running in SIMULATION MODE (no ALGORAND_AGENT_MNEMONIC set)`);
     } else {
-      this.walletAddress = typeof this.agentAccount!.addr === 'string'
-        ? this.agentAccount!.addr
-        : this.agentAccount!.addr.toString();
+      this.walletAddress = this.agentAccount!.addr;
       console.log(`[x402] ✓  Real Algorand wallet mode — address: ${this.walletAddress}`);
     }
 
@@ -137,10 +135,11 @@ export class X402PaymentLayer {
           amount: amountMicroUSDC,
           assetIndex: USDC_TESTNET_ASA_ID,
           suggestedParams: params,
-        });
+        } as any);
 
         const signedTxn = txn.signTxn(this.agentAccount.sk);
-        const { txId } = await client.sendRawTransaction(signedTxn).do();
+        const result: any = await client.sendRawTransaction(signedTxn).do();
+        const txId = result.txId;
         txHash = txId;
 
         console.log(`[x402] On-chain USDC transfer submitted: ${txId}`);

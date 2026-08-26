@@ -78,6 +78,7 @@ async def create_research_job(
             user_id=user_id,
             query=body.query,
             depth=body.depth,
+            is_delta_followup=body.is_delta_followup,
         )
 
         from datetime import datetime
@@ -109,6 +110,7 @@ async def create_research_job(
         user_id=user_id,
         query=body.query,
         depth=body.depth,
+        is_delta_followup=body.is_delta_followup,
     )
 
     return ResponseEnvelope(

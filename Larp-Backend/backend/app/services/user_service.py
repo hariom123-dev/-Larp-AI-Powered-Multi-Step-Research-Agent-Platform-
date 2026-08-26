@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from app.core.exceptions import AuthenticationError, ConflictError, NotFoundError
+from app.core.exceptions import AuthenticationError, ConflictError
 from app.core.security import hash_password, verify_password
 from app.repositories.user_repository import UserRepository
 from app.schemas.user import ChangePasswordRequest, UserRead, UserUpdate

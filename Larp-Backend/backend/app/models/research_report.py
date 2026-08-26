@@ -41,6 +41,11 @@ class ResearchReport(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         ForeignKey("research_reports.id", ondelete="SET NULL"), nullable=True
     )
 
+    # ── Blockchain & Notary Fields ──────────────────────────────────────
+    document_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    blockchain_tx_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    is_notarized: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
     # ── Database Indexes & Optimizations ────────────────────────────────
     __table_args__ = (
         Index("ix_research_reports_job_version", "job_id", "version"),

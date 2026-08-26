@@ -54,6 +54,7 @@ export interface ChatMessage {
   }[];
   codeSnippet?: string;
   citations?: number[];
+  charts?: string[]; // Array of base64 data URIs for rendered charts
 }
 
 export interface AttachedFile {
@@ -85,6 +86,10 @@ export interface ResearchProject {
   payments?: PaymentReceipt[];
   /** Total USDC cost of this research (e.g. "0.0091"). */
   totalCost?: string;
+  /** Blockchain notary tx ID */
+  blockchainTxId?: string;
+  /** True if successfully notarized */
+  isNotarized?: boolean;
 }
 
 export interface Collection {

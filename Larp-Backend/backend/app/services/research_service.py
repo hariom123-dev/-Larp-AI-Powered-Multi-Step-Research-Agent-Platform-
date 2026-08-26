@@ -4,7 +4,6 @@ import json
 import math
 import uuid
 from datetime import datetime, timezone
-from typing import Sequence
 from uuid import UUID
 
 from app.core.exceptions import (

@@ -30,7 +30,7 @@ except ImportError as _ie:
     logging.getLogger(__name__).warning(f"LarpAi import failed: {_ie}. Planner will use heuristic fallback.")
     LARPAI_AVAILABLE = False
 
-from app.agents.base import BaseAgentState
+from app.agents.base import SOTAResearchState
 from app.agents.planner import PlanOutput, PlannerAgentInterface
 from app.agents.search import SearchAgentInterface, SearchResultItem
 from app.agents.fact_checker import FactCheckerAgentInterface, VerifiedFact
@@ -74,7 +74,7 @@ class RealPlannerAgent(PlannerAgentInterface):
             steps=["1. Web Search", "2. Fact Check", "3. Report Synthesis"],
         )
 
-    async def execute(self, state: BaseAgentState) -> BaseAgentState:
+    async def execute(self, state: SOTAResearchState) -> SOTAResearchState:
         plan = await self.create_plan(state.get("query", ""), state.get("depth", "standard"))
         state["plan"] = plan.model_dump()
         state["current_agent"] = self.agent_name
@@ -111,7 +111,7 @@ class RealSearchAgent(SearchAgentInterface):
             logger.error(f"Search failed: {e}")
             return []
 
-    async def execute(self, state: BaseAgentState) -> BaseAgentState:
+    async def execute(self, state: SOTAResearchState) -> SOTAResearchState:
         plan_dict = state.get("plan") or {}
         sub_queries = plan_dict.get("sub_queries", [state.get("query", "")])
         results = await self.execute_search(sub_queries)
@@ -139,7 +139,7 @@ class RealFactCheckerAgent(FactCheckerAgentInterface):
             )
         return verified
 
-    async def execute(self, state: BaseAgentState) -> BaseAgentState:
+    async def execute(self, state: SOTAResearchState) -> SOTAResearchState:
         raw_sources = [
             SearchResultItem(**s) for s in state.get("raw_sources", [])
         ]
@@ -169,7 +169,7 @@ class RealCitationAgent(CitationAgentInterface):
             )
         return citations
 
-    async def execute(self, state: BaseAgentState) -> BaseAgentState:
+    async def execute(self, state: SOTAResearchState) -> SOTAResearchState:
         facts = [VerifiedFact(**f) for f in state.get("verified_facts", [])]
         citations = await self.generate_citations(facts)
         state["citations"] = [c.model_dump() for c in citations]
@@ -491,7 +491,7 @@ The research findings on **"{query}"** reveal a multifaceted topic that spans mu
 """
         return report
 
-    async def execute(self, state: BaseAgentState) -> BaseAgentState:
+    async def execute(self, state: SOTAResearchState) -> SOTAResearchState:
         query = state.get("query", "")
         plan = PlanOutput(**state.get("plan", {}))
         facts = [VerifiedFact(**f) for f in state.get("verified_facts", [])]

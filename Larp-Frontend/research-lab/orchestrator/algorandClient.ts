@@ -75,7 +75,7 @@ export function loadAccountFromMnemonic(mnemonic: string): AlgorandAccount {
     );
   }
   const account = algosdk.mnemonicToSecretKey(mnemonic.trim());
-  return { addr: account.addr, sk: account.sk };
+  return { addr: account.addr.toString(), sk: account.sk };
 }
 
 /**

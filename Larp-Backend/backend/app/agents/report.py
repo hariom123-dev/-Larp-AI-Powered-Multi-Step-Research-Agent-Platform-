@@ -4,7 +4,7 @@ from abc import abstractmethod
 from typing import Any, Dict, List
 from pydantic import BaseModel, Field
 
-from app.agents.base import BaseAgentInterface, BaseAgentState
+from app.agents.base import BaseAgentInterface, SOTAResearchState
 from app.agents.citation import CitationItem
 from app.agents.fact_checker import VerifiedFact
 from app.agents.planner import PlanOutput
@@ -49,6 +49,6 @@ class ReportAgentInterface(BaseAgentInterface):
         pass
 
     @abstractmethod
-    async def execute(self, state: BaseAgentState) -> BaseAgentState:
+    async def execute(self, state: SOTAResearchState) -> SOTAResearchState:
         """Execute report node within the LangGraph workflow."""
         pass

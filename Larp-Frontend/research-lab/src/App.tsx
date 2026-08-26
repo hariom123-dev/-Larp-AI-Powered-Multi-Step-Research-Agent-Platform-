@@ -7,6 +7,7 @@ import {
   Source,
   PipelineStep,
   PaymentReceipt,
+  ChatMessage,
 } from './types';
 import { INITIAL_PROJECTS, INITIAL_COLLECTIONS } from './data/mockData';
 import { Sidebar } from './components/Sidebar';
@@ -78,10 +79,10 @@ export default function App() {
                 tags: [s.domain || 'web'].filter(Boolean)
               }));
 
-              const messages = [
+              const messages: ChatMessage[] = [
                 {
                   id: `msg-${job.id}-u`,
-                  role: 'user' as const,
+                  role: 'user',
                   content: job.query,
                   timestamp: new Date(job.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                 }
@@ -342,8 +343,10 @@ export default function App() {
             const step: PipelineStep = {
               id: agentName,
               name: agentName,
+              description: `Executing ${agentName}`,
+              api: `api/v1/${agentName.toLowerCase()}`,
               status: wsData.status === 'in_progress' ? 'running' : wsData.status === 'completed' ? 'done' : 'error',
-              latency: wsData.execution_time_ms ? `${wsData.execution_time_ms}ms` : undefined,
+              duration: wsData.execution_time_ms ? wsData.execution_time_ms : undefined,
             };
 
             setLivePipelineSteps((prev) => {

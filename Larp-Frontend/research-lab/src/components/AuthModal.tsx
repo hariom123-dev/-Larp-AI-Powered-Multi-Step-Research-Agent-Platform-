@@ -1,6 +1,12 @@
 // src/components/AuthModal.tsx
 import React, { useState } from 'react';
 
+declare global {
+  interface Window {
+    google: any;
+  }
+}
+
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;

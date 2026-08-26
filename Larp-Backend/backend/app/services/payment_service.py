@@ -3,10 +3,10 @@
 import asyncio
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional
 from uuid import UUID
 
-from app.core.exceptions import NotFoundError, PaymentRequiredError
+from app.core.exceptions import PaymentRequiredError
 from app.core.logging import get_logger
 from app.repositories.payment_repository import PaymentRepository
 

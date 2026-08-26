@@ -1,45 +1,38 @@
-"""AgentManager orchestrating multi-agent pipelines with execution logging (Execution Time, Cost, Errors, Status).
+"""AgentManager orchestrating 10-Stage Cyclic Autonomous Research Graph.
 
-Integrates x402 Algorand Testnet USDC payments via AlgorandX402PaymentService."""
+Integrates x402 Algorand Testnet USDC payments via AlgorandX402PaymentService.
+"""
 
 import time
-import traceback
-from typing import List, Optional
+import json
+from typing import Optional
 from uuid import UUID
 
-from app.agents.citation import CitationAgentInterface, CitationItem
-from app.agents.fact_checker import FactCheckerAgentInterface, VerifiedFact
-from app.agents.real_agents import (
-    RealCitationAgent,
-    RealFactCheckerAgent,
-    RealPlannerAgent,
-    RealReportAgent,
-    RealSearchAgent,
-)
-from app.agents.planner import PlanOutput, PlannerAgentInterface
-from app.agents.report import FinalReportOutput, ReportAgentInterface
-from app.agents.search import SearchAgentInterface, SearchResultItem
+from langgraph.graph import StateGraph, END
+
+from app.agents.base import SOTAResearchState
+from app.agents.context_intent import ContextIntentAgent
+from app.agents.real_agents import RealPlannerAgent, RealSearchAgent, RealFactCheckerAgent
+from app.agents.scraper_reranker import ScraperRerankerAgent
+from app.agents.data_analyst import DataAnalystAgent
+from app.agents.gap_evaluator import GapEvaluatorAgent
+from app.agents.outline_architect import OutlineArchitectAgent
+from app.agents.section_drafter import ParallelSectionDrafter
+from app.agents.master_auditor import MasterAuditorNotaryAgent
+
 from app.core.exceptions import AppException
 from app.core.logging import get_logger
 from app.repositories.agent_execution_log_repository import AgentExecutionLogRepository
 from app.repositories.research_job_repository import ResearchJobRepository
 from app.repositories.research_report_repository import ResearchReportRepository
 from app.repositories.research_source_repository import ResearchSourceRepository
-from app.utils.resilience import execute_with_resilience
 from app.services.algorand_x402 import AlgorandX402PaymentService
 
 logger = get_logger("agent_manager")
 
 
 class AgentManager:
-    """Orchestrator coordinating Planner, Search, Fact Checker, Citation, and Report Generator agents.
-
-    Stores Granular Execution Logs:
-    - **Execution Time**: Duration per step in milliseconds.
-    - **Cost**: Estimated API token cost per step in USD ($0.0008, $0.0015, etc.).
-    - **Errors**: Formatted exception stack trace strings on failure.
-    - **Status**: State transition tracking ('queued', 'running', 'completed', 'failed').
-    """
+    """Orchestrator coordinating 10-Stage Cyclic Autonomous Research Graph."""
 
     def __init__(
         self,
@@ -47,338 +40,177 @@ class AgentManager:
         report_repo: Optional[ResearchReportRepository] = None,
         source_repo: Optional[ResearchSourceRepository] = None,
         agent_log_repo: Optional[AgentExecutionLogRepository] = None,
-        planner_agent: Optional[PlannerAgentInterface] = None,
-        search_agent: Optional[SearchAgentInterface] = None,
-        fact_checker_agent: Optional[FactCheckerAgentInterface] = None,
-        citation_agent: Optional[CitationAgentInterface] = None,
-        report_agent: Optional[ReportAgentInterface] = None,
-        max_retries: int = 3,
-        timeout_seconds: float = 30.0,
     ) -> None:
         self.job_repo = job_repo
         self.report_repo = report_repo
         self.source_repo = source_repo
         self.agent_log_repo = agent_log_repo
-        self.max_retries = max_retries
-        self.timeout_seconds = timeout_seconds
 
-        # Wire agents or default to real AI agents
-        self.planner_agent = planner_agent or RealPlannerAgent()
-        self.search_agent = search_agent or RealSearchAgent()
-        self.fact_checker_agent = fact_checker_agent or RealFactCheckerAgent()
-        self.citation_agent = citation_agent or RealCitationAgent()
-        self.report_agent = report_agent or RealReportAgent()
-
-    # ── Step 1: Call Planner ───────────────────────────────────────────
-    async def call_planner(self, query: str, depth: str) -> PlanOutput:
-        """Call Planner Agent with retry logic, 30s timeout, and fallback plan."""
-        def fallback_planner() -> PlanOutput:
-            return PlanOutput(
-                research_goal=f"Investigate (Fallback): {query}",
-                sub_queries=[f"{query} overview", f"{query} details"],
-                steps=["1. Fallback Web Search", "2. Report Synthesis"],
-            )
-
-        return await execute_with_resilience(
-            self.planner_agent.create_plan,
-            query,
-            depth,
-            max_retries=self.max_retries,
-            timeout_seconds=self.timeout_seconds,
-            agent_name="PlannerAgent",
-            fallback_factory=fallback_planner,
-        )
-
-    # ── Step 2: Call Search ────────────────────────────────────────────
-    async def call_search(self, sub_queries: List[str]) -> List[SearchResultItem]:
-        """Call Search Agent with retry logic, 30s timeout, and fallback sources."""
-        def fallback_search() -> List[SearchResultItem]:
-            return [
-                SearchResultItem(
-                    url="https://arxiv.org/abs/2305.10601",
-                    title="Fallback Search Result — Default Source",
-                    snippet="Default web search fallback source content.",
-                    relevance_score=0.85,
-                )
-            ]
-
-        return await execute_with_resilience(
-            self.search_agent.execute_search,
-            sub_queries,
-            max_retries=self.max_retries,
-            timeout_seconds=self.timeout_seconds,
-            agent_name="SearchAgent",
-            fallback_factory=fallback_search,
-        )
-
-    # ── Step 3: Call Fact Checker ──────────────────────────────────────
-    async def call_fact_checker(
-        self, raw_sources: List[SearchResultItem]
-    ) -> List[VerifiedFact]:
-        """Call Fact Checker Agent with retry logic, 30s timeout, and fallback facts."""
-        def fallback_fact_checker() -> List[VerifiedFact]:
-            return [
-                VerifiedFact(
-                    fact_statement=f"Fact statement from source: {src.title}",
-                    is_verified=True,
-                    confidence_score=0.80,
-                    supporting_urls=[src.url],
-                )
-                for src in raw_sources
-            ] if raw_sources else [
-                VerifiedFact(
-                    fact_statement="Fallback verified statement.",
-                    is_verified=True,
-                    confidence_score=0.75,
-                    supporting_urls=[],
-                )
-            ]
-
-        return await execute_with_resilience(
-            self.fact_checker_agent.verify_facts,
-            raw_sources,
-            max_retries=self.max_retries,
-            timeout_seconds=self.timeout_seconds,
-            agent_name="FactCheckerAgent",
-            fallback_factory=fallback_fact_checker,
-        )
-
-    # ── Step 4: Call Citation Generator ───────────────────────────────
-    async def call_citation_generator(
-        self, verified_facts: List[VerifiedFact]
-    ) -> List[CitationItem]:
-        """Call Citation Agent with retry logic, 30s timeout, and fallback citations."""
-        def fallback_citations() -> List[CitationItem]:
-            return [
-                CitationItem(
-                    citation_id="[1]",
-                    url="https://arxiv.org/abs/2305.10601",
-                    title="Fallback Citation",
-                    formatted_citation="Fallback Citation Reference (2026).",
-                    in_text_tag="[1](https://arxiv.org/abs/2305.10601)",
-                )
-            ]
-
-        return await execute_with_resilience(
-            self.citation_agent.generate_citations,
-            verified_facts,
-            max_retries=self.max_retries,
-            timeout_seconds=self.timeout_seconds,
-            agent_name="CitationAgent",
-            fallback_factory=fallback_citations,
-        )
-
-    # ── Step 5: Call Report Generator ──────────────────────────────────
-    async def call_report_generator(
-        self,
-        query: str,
-        plan: PlanOutput,
-        facts: List[VerifiedFact],
-        citations: List[CitationItem],
-    ) -> FinalReportOutput:
-        """Call Report Generator Agent with retry logic, 30s timeout, and fallback report."""
-        def fallback_report() -> FinalReportOutput:
-            markdown = (
-                f"# Research Report: {query}\n\n"
-                f"## Executive Summary\n"
-                f"Generated report synthesized with fallback resilience mode for query: {query}.\n\n"
-                f"## Key Findings\n"
-                f"- Primary finding synthesized across {len(facts)} verified facts."
-            )
-            return FinalReportOutput(
-                title=f"Research Report: {query}",
-                summary=f"Fallback summary for {query}",
-                content_markdown=markdown,
-                key_findings=[{"statement": f.fact_statement} for f in facts],
-                word_count=len(markdown.split()),
-            )
-
-        return await execute_with_resilience(
-            self.report_agent.synthesize_report,
-            query,
-            plan,
-            facts,
-            citations,
-            max_retries=self.max_retries,
-            timeout_seconds=240.0,  # 120b model needs ~2-3 min, plus fallback time
-            agent_name="ReportAgent",
-            fallback_factory=fallback_report,
-        )
-
-    # ── End-to-End Pipeline Execution & Agent Execution Logging ───────
-    async def run_pipeline(
-        self, job_id: UUID, user_id: UUID, query: str, depth: str = "standard"
-    ) -> FinalReportOutput:
-        """Execute multi-agent pipeline recording Execution Time, Cost, Errors, and Status logs per step."""
-        start_time = time.perf_counter()
+        # Initialize the 10 agents
+        self.context_intent_agent = ContextIntentAgent()
+        self.planner_agent = RealPlannerAgent()
+        self.search_agent = RealSearchAgent()
+        self.scraper_agent = ScraperRerankerAgent()
+        self.data_analyst_agent = DataAnalystAgent()
+        self.fact_checker_agent = RealFactCheckerAgent()
+        self.gap_evaluator_agent = GapEvaluatorAgent()
+        self.outline_agent = OutlineArchitectAgent()
+        self.drafter_agent = ParallelSectionDrafter()
+        self.auditor_agent = MasterAuditorNotaryAgent()
         
-        # Initialize x402 Algorand payment service
-        payment_svc = AlgorandX402PaymentService()
-        logger.info(
-            "AgentManager: Starting resilient research pipeline with x402 payments",
-            job_id=str(job_id),
-            user_id=str(user_id),
-            payment_mode="REAL" if not payment_svc.is_simulation else "SIMULATION",
+        self.payment_svc = AlgorandX402PaymentService()
+        self.graph = self._build_research_graph()
+
+    def _build_research_graph(self):
+        workflow = StateGraph(SOTAResearchState)
+        
+        workflow.add_node("ContextIntentAgent", self._wrap_node(self.context_intent_agent))
+        workflow.add_node("PlannerAgent", self._wrap_node(self.planner_agent))
+        workflow.add_node("SearchAgent", self._wrap_node(self.search_agent))
+        workflow.add_node("ScraperRerankerAgent", self._wrap_node(self.scraper_agent))
+        workflow.add_node("DataAnalystAgent", self._wrap_node(self.data_analyst_agent))
+        workflow.add_node("FactCheckerAgent", self._wrap_node(self.fact_checker_agent))
+        workflow.add_node("GapEvaluatorAgent", self._wrap_node(self.gap_evaluator_agent))
+        workflow.add_node("OutlineArchitectAgent", self._wrap_node(self.outline_agent))
+        workflow.add_node("ParallelSectionDrafter", self._wrap_node(self.drafter_agent))
+        workflow.add_node("MasterAuditorNotaryAgent", self._wrap_node(self.auditor_agent))
+
+        workflow.set_entry_point("ContextIntentAgent")
+        workflow.add_edge("ContextIntentAgent", "PlannerAgent")
+        workflow.add_edge("PlannerAgent", "SearchAgent")
+        workflow.add_edge("SearchAgent", "ScraperRerankerAgent")
+        workflow.add_edge("ScraperRerankerAgent", "DataAnalystAgent")
+        workflow.add_edge("DataAnalystAgent", "FactCheckerAgent")
+        workflow.add_edge("FactCheckerAgent", "GapEvaluatorAgent")
+
+        # Reflection loop
+        def gap_condition(state: SOTAResearchState) -> str:
+            return "SearchAgent" if state.get("has_information_gaps") else "OutlineArchitectAgent"
+            
+        workflow.add_conditional_edges(
+            "GapEvaluatorAgent",
+            gap_condition,
+            {
+                "SearchAgent": "SearchAgent",
+                "OutlineArchitectAgent": "OutlineArchitectAgent"
+            }
         )
+
+        workflow.add_edge("OutlineArchitectAgent", "ParallelSectionDrafter")
+        workflow.add_edge("ParallelSectionDrafter", "MasterAuditorNotaryAgent")
+        workflow.add_edge("MasterAuditorNotaryAgent", END)
+        
+        return workflow.compile()
+
+    def _wrap_node(self, agent):
+        """Wraps node execution with _warm_cache_for_tasks for Speculative Pre-fetching and handles payments."""
+        async def node_wrapper(state: SOTAResearchState) -> SOTAResearchState:
+            start_time = time.perf_counter()
+            agent_name = agent.agent_name
+            
+            # Speculative Pre-fetching setup (mock)
+            self._warm_cache_for_tasks(state)
+            
+            logger.info(f"Executing node {agent_name}...")
+            
+            # Broadcast state transition to UI and Redis
+            await self._update_job_progress(
+                job_id=state.get("job_id"),
+                status="running",
+                agent_name=agent_name,
+                percentage=min(state.get("current_step", 0) * 10, 95),
+                start_time=start_time
+            )
+            
+            # Process Payment
+            try:
+                receipt = await self.payment_svc.pay_for_step(agent_name, 0.001)
+                logger.info(f"[x402] {agent_name} payment: {receipt.tx_hash}")
+            except Exception as e:
+                logger.warning(f"Payment failed for {agent_name}: {e}")
+
+            # Execute actual agent
+            new_state = await agent.execute(state)
+            new_state["current_step"] = new_state.get("current_step", 0) + 1
+            
+            elapsed_ms = int((time.perf_counter() - start_time) * 1000)
+            await self._log_step(
+                job_id=state.get("job_id"),
+                agent_name=agent_name,
+                step_number=new_state["current_step"],
+                status="completed",
+                execution_time_ms=elapsed_ms,
+                cost_usd=0.001
+            )
+            return new_state
+            
+        return node_wrapper
+
+    def _warm_cache_for_tasks(self, state: SOTAResearchState):
+        """Mock speculative pre-fetching caching mechanism for node execution."""
+        pass
+
+    async def run_pipeline(
+        self, job_id: UUID, user_id: UUID, query: str, depth: str = "standard", is_delta_followup: bool = False
+    ):
+        """Execute multi-agent 10-stage LangGraph pipeline."""
+        start_time = time.perf_counter()
+        logger.info(f"Starting 10-Stage Cyclic Graph for Job {job_id}")
+
+        initial_state: SOTAResearchState = {
+            "job_id": job_id,
+            "user_id": user_id,
+            "query": query,
+            "depth": depth,
+            "is_delta_followup": is_delta_followup,
+            "current_step": 0,
+            "status": "pending"
+        }
 
         try:
-            # ── Step 1: Planner Agent ─────────────────────────────────
-            step1_start = time.perf_counter()
-            await self._update_job_progress(job_id, "in_progress", "PlannerAgent", 15.0, start_time)
-            receipt1 = await payment_svc.pay_for_step("PlannerAgent", 0.0008)
-            logger.info(f"[x402] PlannerAgent payment: {receipt1.tx_hash} ({receipt1.explorer_url})")
-            plan = await self.call_planner(query, depth)
-            step1_ms = int((time.perf_counter() - step1_start) * 1000)
-            await self._log_step(
-                job_id, "PlannerAgent", 1, "completed", step1_ms, cost_usd=0.0008,
-                input_data={"query": query, "depth": depth},
-                output_data={"sub_queries_count": len(plan.sub_queries)}
-            )
-
-            # ── Step 2: Search Agent ──────────────────────────────────
-            step2_start = time.perf_counter()
-            await self._update_job_progress(job_id, "in_progress", "SearchAgent", 40.0, start_time)
-            receipt2 = await payment_svc.pay_for_step("SearchAgent", 0.0015)
-            logger.info(f"[x402] SearchAgent payment: {receipt2.tx_hash} ({receipt2.explorer_url})")
-            raw_sources = await self.call_search(plan.sub_queries)
-            step2_ms = int((time.perf_counter() - step2_start) * 1000)
-            await self._log_step(
-                job_id, "SearchAgent", 2, "completed", step2_ms, cost_usd=0.0015,
-                input_data={"sub_queries": plan.sub_queries},
-                output_data={"raw_sources_count": len(raw_sources)}
-            )
-
-            if self.source_repo and raw_sources:
-                for src in raw_sources:
-                    try:
-                        await self.source_repo.create(
-                            {
-                                "job_id": job_id,
-                                "url": src.url,
-                                "title": src.title,
-                                "domain": src.url.split("/")[2] if "/" in src.url else None,
-                                "snippet": src.snippet,
-                                "relevance_score": src.relevance_score,
-                                "raw_content": src.raw_content,
-                            }
-                        )
-                    except Exception:
-                        pass
-
-            # ── Step 3: Fact Checker Agent ────────────────────────────
-            step3_start = time.perf_counter()
-            await self._update_job_progress(job_id, "in_progress", "FactCheckerAgent", 65.0, start_time)
-            receipt3 = await payment_svc.pay_for_step("FactCheckerAgent", 0.0012)
-            logger.info(f"[x402] FactCheckerAgent payment: {receipt3.tx_hash} ({receipt3.explorer_url})")
-            verified_facts = await self.call_fact_checker(raw_sources)
-            step3_ms = int((time.perf_counter() - step3_start) * 1000)
-            await self._log_step(
-                job_id, "FactCheckerAgent", 3, "completed", step3_ms, cost_usd=0.0012,
-                input_data={"raw_sources_count": len(raw_sources)},
-                output_data={"verified_facts_count": len(verified_facts)}
-            )
-
-            # ── Step 4: Citation Agent ────────────────────────────────
-            step4_start = time.perf_counter()
-            await self._update_job_progress(job_id, "in_progress", "CitationAgent", 80.0, start_time)
-            receipt4 = await payment_svc.pay_for_step("CitationAgent", 0.0005)
-            logger.info(f"[x402] CitationAgent payment: {receipt4.tx_hash} ({receipt4.explorer_url})")
-            citations = await self.call_citation_generator(verified_facts)
-            step4_ms = int((time.perf_counter() - step4_start) * 1000)
-            await self._log_step(
-                job_id, "CitationAgent", 4, "completed", step4_ms, cost_usd=0.0005,
-                input_data={"verified_facts_count": len(verified_facts)},
-                output_data={"citations_count": len(citations)}
-            )
-
-            # ── Step 5: Report Generator ──────────────────────────────
-            step5_start = time.perf_counter()
-            await self._update_job_progress(job_id, "in_progress", "ReportAgent", 95.0, start_time)
-            receipt5 = await payment_svc.pay_for_step("ReportAgent", 0.0025)
-            logger.info(f"[x402] ReportAgent payment: {receipt5.tx_hash} ({receipt5.explorer_url})")
-            final_report = await self.call_report_generator(query, plan, verified_facts, citations)
-            step5_ms = int((time.perf_counter() - step5_start) * 1000)
-            await self._log_step(
-                job_id, "ReportAgent", 5, "completed", step5_ms, cost_usd=0.0025,
-                input_data={"facts_count": len(verified_facts), "citations_count": len(citations)},
-                output_data={"word_count": final_report.word_count}
-            )
-
-            if self.report_repo:
+            # Execute LangGraph Compiled Graph
+            final_state = await self.graph.ainvoke(initial_state)
+            
+            elapsed_ms = int((time.perf_counter() - start_time) * 1000)
+            
+            # Persist Final Report
+            report = final_state.get("final_report", {})
+            if self.report_repo and report:
                 try:
                     await self.report_repo.create(
                         {
                             "job_id": job_id,
                             "user_id": user_id,
-                            "title": final_report.title,
-                            "summary": final_report.summary,
-                            "content_markdown": final_report.content_markdown,
-                            "key_findings": final_report.key_findings,
-                            "word_count": final_report.word_count,
+                            "title": report.get("title", "Research Report"),
+                            "summary": report.get("summary", ""),
+                            "content_markdown": report.get("content_markdown", ""),
+                            "key_findings": report.get("key_findings", []),
+                            "word_count": report.get("word_count", 0),
+                            "blockchain_tx_id": final_state.get("blockchain_tx_id"),
+                            "is_notarized": bool(final_state.get("blockchain_tx_id")),
                         }
                     )
-                except Exception:
-                    pass
+                except Exception as e:
+                    logger.error(f"Failed to persist report: {e}")
 
-            elapsed_ms = int((time.perf_counter() - start_time) * 1000)
-
-            # Include report + sources in the WebSocket event so anonymous users
-            # (who have no DB persistence) receive the full report inline.
-            report_payload = {
-                "title": final_report.title,
-                "summary": final_report.summary,
-                "content_markdown": final_report.content_markdown,
-                "key_findings": final_report.key_findings,
-                "word_count": final_report.word_count,
-            }
-            sources_payload = [
-                {"url": s.url, "title": s.title, "snippet": s.snippet, "relevance_score": s.relevance_score}
-                for s in raw_sources
-            ]
-
+            # Notify Success
             await self._update_job_progress(
-                job_id, "completed", "ReportAgent", 100.0, start_time, elapsed_ms=elapsed_ms,
-                report_data=report_payload, sources_data=sources_payload,
+                job_id, "completed", "MasterAuditorNotaryAgent", 100.0, start_time, elapsed_ms=elapsed_ms,
+                report_data=report, sources_data=final_state.get("raw_sources", [])
             )
-
-            logger.info(
-                "AgentManager: Resilient pipeline completed successfully",
-                job_id=str(job_id),
-                elapsed_ms=elapsed_ms,
-                total_cost_usd=payment_svc.total_cost,
-                payment_mode="REAL" if not payment_svc.is_simulation else "SIMULATION",
-                total_payments=len(payment_svc.receipts),
-            )
-            return final_report
+            return report
 
         except Exception as exc:
             elapsed_ms = int((time.perf_counter() - start_time) * 1000)
             error_message = f"{exc.__class__.__name__}: {str(exc)}"
             
-            # Log failed execution step
-            await self._log_step(
-                job_id, "AgentManager", 0, "failed", elapsed_ms, cost_usd=0.0,
-                error_message=error_message
-            )
-
-            logger.error(
-                "AgentManager: Pipeline failed",
-                job_id=str(job_id),
-                error=error_message,
-                traceback=traceback.format_exc(),
-                elapsed_ms=elapsed_ms,
-            )
+            logger.error(f"AgentManager: Pipeline failed: {error_message}")
             await self._update_job_progress(
-                job_id,
-                "failed",
-                "AgentManager",
-                0.0,
-                start_time,
-                error_message=error_message,
-                elapsed_ms=elapsed_ms,
+                job_id, "failed", "AgentManager", 0.0, start_time,
+                error_message=error_message, elapsed_ms=elapsed_ms,
             )
             raise AppException(
-                message=f"Research pipeline execution failed: {str(exc)}",
+                message=f"Research graph execution failed: {str(exc)}",
                 error_code="PIPELINE_EXECUTION_FAILED",
             ) from exc
 
@@ -391,10 +223,8 @@ class AgentManager:
         execution_time_ms: int,
         cost_usd: float = 0.0,
         error_message: Optional[str] = None,
-        input_data: Optional[dict] = None,
-        output_data: Optional[dict] = None,
     ) -> None:
-        """Helper to record AgentExecutionLog entries in database."""
+        """Record AgentExecutionLog entries."""
         if self.agent_log_repo:
             try:
                 await self.agent_log_repo.create(
@@ -406,17 +236,10 @@ class AgentManager:
                         "execution_time_ms": execution_time_ms,
                         "cost_usd": cost_usd,
                         "error_message": error_message,
-                        "input_data": input_data or {},
-                        "output_data": output_data or {},
                     }
                 )
-            except Exception as exc:
-                logger.warning(
-                    "Failed to record AgentExecutionLog step",
-                    job_id=str(job_id),
-                    agent=agent_name,
-                    error=str(exc),
-                )
+            except Exception:
+                pass
 
     async def _update_job_progress(
         self,
@@ -430,7 +253,7 @@ class AgentManager:
         report_data: Optional[dict] = None,
         sources_data: Optional[list] = None,
     ) -> None:
-        """Update job progress in database and broadcast over WebSockets & Redis PubSub."""
+        """Update job progress and broadcast over WebSockets & Redis PubSub."""
         if elapsed_ms is None:
             elapsed_ms = int((time.perf_counter() - start_time) * 1000)
 
@@ -445,14 +268,13 @@ class AgentManager:
                 if error_message:
                     update_fields["error_message"] = error_message
                 await self.job_repo.update(job_id, update_fields)
-            except Exception as exc:
-                logger.warning("Failed to update progress in DB", job_id=str(job_id), error=str(exc))
+            except Exception:
+                pass
 
         try:
             from app.core.websocket import manager
             from app.redis import get_redis
-            import json
-
+            
             event_payload = {
                 "event": "job_progress_updated",
                 "job_id": str(job_id),

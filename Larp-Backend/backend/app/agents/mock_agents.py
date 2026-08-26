@@ -1,6 +1,6 @@
 """Mock implementations of agent interfaces for local testing and fallback execution without AI API keys."""
 
-from typing import Any, Dict, List
+from typing import List
 from app.agents.base import BaseAgentState
 from app.agents.planner import PlanOutput, PlannerAgentInterface
 from app.agents.search import SearchAgentInterface, SearchResultItem
@@ -65,7 +65,7 @@ class MockFactCheckerAgent(FactCheckerAgentInterface):
         self, raw_sources: List[SearchResultItem]
     ) -> List[VerifiedFact]:
         verified = []
-        for i, src in enumerate(raw_sources):
+        for _i, src in enumerate(raw_sources):
             verified.append(
                 VerifiedFact(
                     fact_statement=f"Fact statement derived from source: {src.title}",

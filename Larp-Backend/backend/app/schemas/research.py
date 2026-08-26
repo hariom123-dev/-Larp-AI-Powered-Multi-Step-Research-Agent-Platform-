@@ -12,6 +12,7 @@ class ResearchJobCreate(BaseModel):
     query: str = Field(min_length=3, description="Research prompt / topic query")
     title: Optional[str] = Field(default=None, max_length=500, description="Optional job title")
     depth: str = Field(default="standard", description="Research depth: 'quick', 'standard', 'deep'")
+    is_delta_followup: bool = Field(default=False, description="Whether this is a follow-up query")
     config: Optional[Dict[str, Any]] = Field(default=None, description="Optional custom agent config")
 
 

@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Sequence
 from uuid import UUID
 
-from app.core.exceptions import NotFoundError
 from app.core.logging import get_logger
 from app.repositories.research_report_repository import ResearchReportRepository
 from app.repositories.research_source_repository import ResearchSourceRepository
@@ -38,15 +37,6 @@ class ReportService:
     ) -> ResearchReportRead:
         """Store a generated research report in the database."""
         word_count = len(re.findall(r"\w+", content_markdown))
-        report_data = {
-            "job_id": job_id,
-            "user_id": user_id,
-            "title": title,
-            "summary": summary,
-            "content_markdown": content_markdown,
-            "key_findings": key_findings or [],
-            "word_count": word_count,
-        }
 
         try:
             report_entity = await self.report_repo.create_report_version(
@@ -219,8 +209,8 @@ class ReportService:
             # Fallback printable PDF layout generation
             header = b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
             body = (
-                f"2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj\n"
-                f"3 0 obj<</Type/Page/MediaBox[0 0 612 792]/Parent 2 0 R/Resources<<>>>>endobj\n"
+                "2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj\n"
+                "3 0 obj<</Type/Page/MediaBox[0 0 612 792]/Parent 2 0 R/Resources<<>>>>endobj\n"
             ).encode("utf-8")
             trailer = b"xref\n0 4\n0000000000 65535 f \ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n120\n%%EOF\n"
             return header + body + trailer

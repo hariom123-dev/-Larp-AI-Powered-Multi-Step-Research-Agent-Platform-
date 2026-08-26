@@ -4,7 +4,7 @@ from abc import abstractmethod
 from typing import List, Optional
 from pydantic import BaseModel, Field
 
-from app.agents.base import BaseAgentInterface, BaseAgentState
+from app.agents.base import BaseAgentInterface, SOTAResearchState
 
 
 class SearchResultItem(BaseModel):
@@ -40,6 +40,6 @@ class SearchAgentInterface(BaseAgentInterface):
         pass
 
     @abstractmethod
-    async def execute(self, state: BaseAgentState) -> BaseAgentState:
+    async def execute(self, state: SOTAResearchState) -> SOTAResearchState:
         """Execute search node within the LangGraph workflow."""
         pass

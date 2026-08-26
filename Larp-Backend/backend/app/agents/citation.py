@@ -4,7 +4,7 @@ from abc import abstractmethod
 from typing import List
 from pydantic import BaseModel, Field
 
-from app.agents.base import BaseAgentInterface, BaseAgentState
+from app.agents.base import BaseAgentInterface, SOTAResearchState
 from app.agents.fact_checker import VerifiedFact
 
 
@@ -40,6 +40,6 @@ class CitationAgentInterface(BaseAgentInterface):
         pass
 
     @abstractmethod
-    async def execute(self, state: BaseAgentState) -> BaseAgentState:
+    async def execute(self, state: SOTAResearchState) -> SOTAResearchState:
         """Execute citation node within the LangGraph workflow."""
         pass

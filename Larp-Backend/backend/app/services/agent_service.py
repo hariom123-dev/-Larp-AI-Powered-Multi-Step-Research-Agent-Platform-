@@ -1,13 +1,11 @@
 """Agent service handling asynchronous background tasks, state tracking, and execution metrics."""
 
-import asyncio
 import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional, Sequence
 from uuid import UUID
 
-from app.core.exceptions import NotFoundError
 from app.core.logging import get_logger
 from app.repositories.agent_execution_log_repository import AgentExecutionLogRepository
 from app.schemas.agent import (
