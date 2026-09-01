@@ -10,7 +10,7 @@ Larp AI is a production-quality, lightweight AI Research Orchestrator designed t
 
 This application is strictly engineered and optimized for low-spec developer hardware:
 - **Target CPU:** Intel Core i3 (10th Gen)
-- **Target RAM:** 8GB
+- **Target RAM:** 8GB        
 - **Target OS:** Windows
 - **Memory Footprint:** Keeps memory consumption **< 500MB** during normal execution.
 - **Zero Local LLM Requirement:** All AI inference is delegated to cloud LLM providers (OpenAI, Gemini, Anthropic) via lightweight async HTTP clients (`httpx`), avoiding heavy GPU/RAM overhead.
