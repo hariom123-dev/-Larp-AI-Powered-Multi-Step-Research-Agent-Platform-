@@ -4,4 +4,4 @@ PAYMENT_SYSTEM_PROMPT = (
     "process micro-payments, and handle automatic request retries with payment authorization headers."
 )
 
-PAYMENT_AUTHORIZATION_HEADER_TEMPLATE = "X402-Token {tx_id}:{nonce}"
+PAYMENT_AUTHORIZATION_HEADER_TEMPLATE = "X402-Token {tx_id}:{nonce}"                        
