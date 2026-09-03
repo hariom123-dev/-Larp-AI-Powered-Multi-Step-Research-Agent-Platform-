@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 
 class RedisCache(BaseCache):
     """
-    Redis-backed cache adapter implementing BaseCache with TTL expiration.
+    Redis-backed cache adapter implementing BaseCache with TTL expiration.                                     
     Requires the `redis` package and a running Redis instance.
     """
 
