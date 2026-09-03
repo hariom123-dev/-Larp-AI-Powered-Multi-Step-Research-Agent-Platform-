@@ -7,7 +7,7 @@ from research_agent.app.executor import ResearchExecutorAgent
 from research_agent.app.agents import ResultAggregatorAgent
 from research_agent.app.report import ReportGeneratorAgent
 from research_agent.app.services.llm_base import BaseLLMProvider
-from research_agent.app.services.llm_adapters import get_llm_provider
+from research_agent.app.services.llm_adapters import get_llm_provider                     
 from research_agent.app.payment import PaymentAgent
 
 logger = logging.getLogger(__name__)
